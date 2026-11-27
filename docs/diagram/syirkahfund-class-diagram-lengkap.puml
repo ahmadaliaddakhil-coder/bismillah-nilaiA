@@ -1,0 +1,902 @@
+@startuml
+title SyirkahFund - Class Diagram Lengkap
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+set separator none
+
+package "domain.common" {
+class Money {
+  -nilai : BigDecimal
+  +{static} NOL : Money
+  +{static} of(nilai : String) : Money
+  +tambah(lain : Money) : Money
+  +kurang(lain : Money) : Money
+  +kali(faktor : BigDecimal) : Money
+  +isNegatif() : boolean
+  +isNol() : boolean
+  +format() : String
+}
+
+class Nisbah {
+  -bagianBank : BigDecimal
+  -bagianNasabah : BigDecimal
+  +Nisbah(bank : BigDecimal, nasabah : BigDecimal)
+  +untukBank(dasar : Money) : Money
+  +untukNasabah(dasar : Money) : Money
+}
+
+class Nik {
+  -nilai : String
+  +Nik(nilai : String)
+  +kodeWilayah() : String
+  +tanggalLahirTersirat() : LocalDate
+  +jenisKelaminTersirat() : JenisKelamin
+}
+
+class NomorTelepon {
+  -nilai : String
+  +NomorTelepon(nilai : String)
+  +formatInternasional() : String
+}
+
+abstract class DomainException {
+  +DomainException(pesan : String)
+}
+
+class ValidasiGagalException {
+  -hasil : HasilValidasi
+  +getHasil() : HasilValidasi
+}
+
+class NisbahTidakValidException {
+}
+
+class TransisiStatusTidakSahException {
+}
+
+class AksesDitolakException {
+}
+
+class UsahaTidakHalalException {
+}
+
+}
+
+package "domain.pengguna" {
+abstract class Pengguna {
+  #id : String
+  #username : String
+  #passwordHash : String
+  #nama : String
+  +cekPassword(password : String) : boolean
+  +{abstract} getPeran() : Peran
+  +{abstract} bolehMelakukan(aksi : Aksi) : boolean
+}
+
+class Nasabah {
+  -nik : Nik
+  -namaSesuaiKtp : String
+  -tempatLahir : String
+  -tanggalLahir : LocalDate
+  -jenisKelamin : JenisKelamin
+  -statusPerkawinan : StatusPerkawinan
+  -jumlahTanggungan : int
+  -alamatKtp : String
+  -alamatDomisili : String
+  -telepon : NomorTelepon
+  -email : String
+  -npwp : String
+  -daftarUsaha : List<Usaha>
+  +tambahUsaha(usaha : Usaha) : void
+  +usiaPada(tanggal : LocalDate) : int
+  +getPeran() : Peran
+  +bolehMelakukan(aksi : Aksi) : boolean
+}
+
+class AccountOfficer {
+  -nip : String
+  +getPeran() : Peran
+  +bolehMelakukan(aksi : Aksi) : boolean
+}
+
+class AnggotaKomite {
+  -nip : String
+  -jabatan : JabatanKomite
+  +getPeran() : Peran
+  +bolehMelakukan(aksi : Aksi) : boolean
+}
+
+class Admin {
+  +getPeran() : Peran
+  +bolehMelakukan(aksi : Aksi) : boolean
+}
+
+enum JenisKelamin {
+  LAKI_LAKI
+  PEREMPUAN
+}
+
+enum StatusPerkawinan {
+  BELUM_MENIKAH
+  MENIKAH
+  CERAI
+}
+
+enum JabatanKomite {
+  ANGGOTA_KOMITE
+  KEPALA_CABANG
+}
+
+enum Peran {
+  NASABAH
+  ACCOUNT_OFFICER
+  KOMITE
+  ADMIN
+}
+
+enum Aksi {
+  AJUKAN
+  VERIFIKASI
+  ANALISIS
+  PUTUSKAN
+  TANDA_TANGAN
+  CAIRKAN
+  INPUT_LAPORAN
+  BAYAR
+  TUTUP
+}
+
+}
+
+package "domain.nasabah" {
+class Usaha {
+  -id : String
+  -nama : String
+  -kategori : KategoriUsaha
+  -bentuk : BentukUsaha
+  -nib : String
+  -tanggalMulai : LocalDate
+  -statusTempat : StatusTempatUsaha
+  -tanggalAkhirSewa : LocalDate
+  -jumlahKaryawan : int
+  -pendapatanRataRata : Money
+  -hppRataRata : Money
+  -biayaOperasionalRataRata : Money
+  +labaBersihRataRata() : Money
+  +lamaUsahaBulan(per : LocalDate) : int
+  +sisaSewaBulan(per : LocalDate) : int
+  +isHalal() : boolean
+}
+
+enum BentukUsaha {
+  PERORANGAN
+  CV
+  FIRMA
+}
+
+enum StatusTempatUsaha {
+  MILIK_SENDIRI
+  SEWA
+  MILIK_KELUARGA
+}
+
+enum KategoriUsaha {
+  PERDAGANGAN(true)
+  KULINER(true)
+  JASA(true)
+  PRODUKSI(true)
+  PERTANIAN(true)
+  MINUMAN_KERAS(false)
+  PERJUDIAN(false)
+  PRODUK_BABI(false)
+  RENTENIR(false)
+  -halal : boolean
+  --
+  +isHalal() : boolean
+}
+
+class Jaminan {
+  -id : String
+  -jenis : JenisJaminan
+  -nomorDokumen : String
+  -atasNama : String
+  -hubunganPemilik : HubunganPemilik
+  -nilaiPasar : Money
+  -tanggalPenilaian : LocalDate
+  -status : StatusJaminan
+  +nilaiLikuidasi() : Money
+  +isPenilaianKedaluwarsa(per : LocalDate, batasBulan : int) : boolean
+  +lepas() : void
+  +eksekusi(alasan : PembagianKerugian) : void
+}
+
+enum JenisJaminan {
+  SHM(0.75)
+  SHGB(0.70)
+  BPKB_MOBIL(0.60)
+  BPKB_MOTOR(0.50)
+  DEPOSITO_SYARIAH(0.90)
+  LAINNYA(0.40)
+  -faktorLikuidasi : BigDecimal
+  --
+  +getFaktorLikuidasi() : BigDecimal
+}
+
+enum HubunganPemilik {
+  SENDIRI
+  PASANGAN
+  ORANG_TUA
+}
+
+enum StatusJaminan {
+  DIIKAT
+  DILEPAS
+  DIEKSEKUSI
+}
+
+}
+
+package "domain.pengajuan" {
+class Pengajuan {
+  -id : String
+  -nasabah : Nasabah
+  -usaha : Usaha
+  -jenisAkad : JenisAkad
+  -plafonDiminta : Money
+  -tenorBulan : int
+  -tujuan : TujuanPenggunaan
+  -rincianDana : List<RincianPenggunaanDana>
+  -modalNasabah : Money
+  -sumberModalNasabah : String
+  -proyeksiPendapatan : Money
+  -daftarJaminan : List<Jaminan>
+  -status : StatusPengajuan
+  -verifikasi : HasilVerifikasi
+  -analisis : HasilAnalisis
+  -daftarKeputusan : List<KeputusanKomite>
+  -hasilValidasiTerakhir : HasilValidasi
+  -riwayat : List<RiwayatStatus<StatusPengajuan>>
+  +ajukan(oleh : Nasabah) : void
+  +kembalikanKeDraft(oleh : AccountOfficer, catatan : String) : void
+  +catatVerifikasi(hasil : HasilVerifikasi) : void
+  +catatAnalisis(hasil : HasilAnalisis) : void
+  +tambahKeputusan(k : KeputusanKomite, matriks : MatriksWewenang) : void
+  +totalNilaiLikuidasi() : Money
+  +tanggalJatuhTempo(mulai : LocalDate) : LocalDate
+  +tandaiAkadDitandatangani() : void
+  +batalkan(oleh : Nasabah) : void
+  -ubahStatus(baru : StatusPengajuan, oleh : Pengguna, catatan : String) : void
+}
+
+enum TujuanPenggunaan {
+  STOK_BARANG(true)
+  BAHAN_BAKU(true)
+  PERALATAN_USAHA(true)
+  RENOVASI_TEMPAT_USAHA(true)
+  MODAL_PROYEK(true)
+  KONSUMTIF(false)
+  PELUNASAN_UTANG(false)
+  -produktif : boolean
+  --
+  +isProduktif() : boolean
+}
+
+class RincianPenggunaanDana {
+  -uraian : String
+  -nominal : Money
+}
+
+enum StatusPengajuan {
+  DRAFT
+  DIAJUKAN
+  DIVERIFIKASI
+  DIANALISIS
+  DISETUJUI
+  AKAD_DITANDATANGANI
+  DITOLAK
+  DIBATALKAN
+  --
+  +bisaPindahKe(tujuan : StatusPengajuan) : boolean
+  +isAkhir() : boolean
+}
+
+class HasilVerifikasi {
+  -verifikator : AccountOfficer
+  -tanggalKunjungan : LocalDate
+  -catatanKunjungan : String
+  -dataLengkap : boolean
+}
+
+class HasilAnalisis {
+  -analis : AccountOfficer
+  -labaBersihTerverifikasi : Money
+  -skor : Skor5C
+  -plafonUsulan : Money
+  -nisbahUsulan : Nisbah
+  -metodeUsulan : JenisMetodeBagiHasil
+  -hasilValidasi : HasilValidasi
+  +estimasiAngsuranBulanan(p : Pengajuan) : Money
+  +rasioAngsuran(p : Pengajuan) : BigDecimal
+  +coverageJaminan(p : Pengajuan) : BigDecimal
+  +getRekomendasi() : Rekomendasi
+}
+
+class Skor5C {
+  -character : int
+  -capacity : int
+  -capital : int
+  -collateral : int
+  -condition : int
+  -alasan : Map<String, String>
+  +total() : int
+  +adaNilaiSatu() : boolean
+  +rekomendasi() : Rekomendasi
+}
+
+enum Rekomendasi {
+  LAYAK
+  LAYAK_DENGAN_CATATAN
+  TIDAK_LAYAK
+}
+
+class KeputusanKomite {
+  -pemutus : AnggotaKomite
+  -waktu : LocalDateTime
+  -hasil : HasilKeputusan
+  -plafonFinal : Money
+  -nisbahFinal : Nisbah
+  -metode : JenisMetodeBagiHasil
+  -alasan : String
+}
+
+enum HasilKeputusan {
+  SETUJU
+  TOLAK
+  REVISI
+}
+
+class RiwayatStatus<S> {
+  -dari : S
+  -ke : S
+  -oleh : Pengguna
+  -waktu : LocalDateTime
+  -catatan : String
+}
+
+class Akad {
+  -nomor : String
+  -pengajuan : Pengajuan
+  -jenisAkad : JenisAkad
+  -plafon : Money
+  -modalNasabah : Money
+  -nisbah : Nisbah
+  -metode : JenisMetodeBagiHasil
+  -tenorBulan : int
+  -ttdNasabah : boolean
+  -ttdBank : boolean
+  -tanggalTtd : LocalDate
+  +{static} dariPengajuan(p : Pengajuan) : Akad
+  +tandaTanganNasabah() : void
+  +tandaTanganBank() : void
+  +isSah() : boolean
+}
+
+}
+
+package "domain.pembiayaan" {
+abstract class Pembiayaan {
+  #id : String
+  #akad : Akad
+  #modalBank : Money
+  #sisaPokok : Money
+  #nisbah : Nisbah
+  #metode : MetodeBagiHasil
+  #status : StatusPembiayaan
+  #jadwal : List<JadwalSetoran>
+  #daftarBagiHasil : List<HasilBagi>
+  #daftarSetoran : List<Setoran>
+  #riwayat : List<RiwayatStatus<StatusPembiayaan>>
+  +hitungBagiHasil(laporan : LaporanUsaha) : HasilBagi  {final}
+  +{abstract} tanggungKerugian(rugi : Money, nasabahLalai : boolean) : PembagianKerugian
+  +{abstract} getJenisAkad() : JenisAkad
+  +terimaSetoran(setoran : Setoran) : void
+  +angsuranPokokBulanan() : Money
+  +tandaiBermasalah() : void
+  +pulihkan() : void
+  +hariTunggakan(per : LocalDate) : int
+  +kolektibilitas(per : LocalDate) : Kolektibilitas
+  +tandaiMampuMenunda(oleh : AccountOfficer) : void
+  +tutupMacet(oleh : Admin) : void
+  #ubahStatus(baru : StatusPembiayaan, oleh : Pengguna) : void
+}
+
+class PembiayaanMudharabah {
+  +tanggungKerugian(rugi : Money, nasabahLalai : boolean) : PembagianKerugian
+  +getJenisAkad() : JenisAkad
+}
+
+class PembiayaanMusyarakah {
+  #modalNasabah : Money
+  +porsiModalBank() : BigDecimal
+  +porsiModalNasabah() : BigDecimal
+  +tanggungKerugian(rugi : Money, nasabahLalai : boolean) : PembagianKerugian
+  +getJenisAkad() : JenisAkad
+}
+
+class PembiayaanMusyarakahMutanaqisah {
+  +terimaSetoran(setoran : Setoran) : void
+  +porsiModalBank() : BigDecimal
+  +getJenisAkad() : JenisAkad
+}
+note bottom of PembiayaanMusyarakahMutanaqisah : opsional (nice-to-have)
+
+class PembiayaanFactory {
+  +buatDari(akad : Akad) : Pembiayaan
+}
+
+enum StatusPembiayaan {
+  AKTIF
+  BERMASALAH
+  LUNAS
+  MACET
+  --
+  +bisaPindahKe(tujuan : StatusPembiayaan) : boolean
+}
+
+enum Kolektibilitas {
+  LANCAR(1)
+  DALAM_PERHATIAN_KHUSUS(2)
+  KURANG_LANCAR(3)
+  DIRAGUKAN(4)
+  MACET(5)
+  --
+  +{static} dariHariTunggakan(hari : int) : Kolektibilitas
+}
+
+enum JenisAkad {
+  MUDHARABAH
+  MUSYARAKAH
+  MUSYARAKAH_MUTANAQISAH
+}
+
+class JadwalSetoran {
+  -ke : int
+  -jatuhTempo : LocalDate
+  -pokok : Money
+  -lunas : boolean
+}
+
+class Setoran {
+  -id : String
+  -tanggal : LocalDate
+  -periode : YearMonth
+  -pokok : Money
+  -bagiHasil : Money
+  -tazir : Money
+  -nomorReferensi : String
+  +total() : Money
+}
+
+class LaporanUsaha {
+  -periode : YearMonth
+  -pendapatan : Money
+  -hpp : Money
+  -biayaOperasional : Money
+  -nomorBukti : String
+  -tanggalKirim : LocalDate
+  -dilaporkanOleh : Pengguna
+  +laba() : Money
+  +isRugi() : boolean
+}
+
+class HasilBagi {
+  -periode : YearMonth
+  -dasar : Money
+  -bagianBank : Money
+  -bagianNasabah : Money
+  -metode : String
+}
+
+class PembagianKerugian {
+  -totalRugi : Money
+  -tanggunganBank : Money
+  -tanggunganNasabah : Money
+  -nasabahLalai : boolean
+}
+
+class DanaSosial {
+  -saldo : Money
+  +terima(jumlah : Money, sumber : String) : void
+}
+note bottom of DanaSosial : opsional (ta'zir)
+
+}
+
+package "domain.bagihasil" {
+interface MetodeBagiHasil {
+  +hitungDasar(laporan : LaporanUsaha) : Money
+  +getNama() : String
+}
+
+class RevenueSharing {
+  +hitungDasar(laporan : LaporanUsaha) : Money
+  +getNama() : String
+}
+
+class ProfitLossSharing {
+  +hitungDasar(laporan : LaporanUsaha) : Money
+  +getNama() : String
+}
+
+enum JenisMetodeBagiHasil {
+  REVENUE_SHARING
+  PROFIT_LOSS_SHARING
+  --
+  +buatStrategi() : MetodeBagiHasil
+}
+
+}
+
+package "repository" {
+interface Repository<T, ID> {
+  +simpan(entitas : T) : void
+  +cariById(id : ID) : Optional<T>
+  +semua() : List<T>
+}
+
+abstract class InMemoryRepository<T, ID> {
+  #data : Map<ID, T>
+  +simpan(entitas : T) : void
+  +cariById(id : ID) : Optional<T>
+  +semua() : List<T>
+  #{abstract} ambilId(entitas : T) : ID
+}
+
+interface PenggunaRepository {
+  +cariByUsername(username : String) : Optional<Pengguna>
+}
+
+interface PengajuanRepository {
+  +cariByStatus(status : StatusPengajuan) : List<Pengajuan>
+  +cariByNasabah(n : Nasabah) : List<Pengajuan>
+}
+
+interface PembiayaanRepository {
+  +cariByNasabah(n : Nasabah) : List<Pembiayaan>
+  +cariAktif() : List<Pembiayaan>
+}
+
+}
+
+package "service" {
+class AuthService {
+  -penggunaRepo : PenggunaRepository
+  -penggunaAktif : Pengguna
+  +login(username : String, password : String) : Pengguna
+  +logout() : void
+  +wajibBoleh(aksi : Aksi) : void
+}
+
+class NasabahService {
+  -penggunaRepo : PenggunaRepository
+  -katalog : KatalogAturan
+  +simpanNasabah(n : Nasabah) : HasilValidasi
+  +simpanUsaha(n : Nasabah, u : Usaha) : HasilValidasi
+}
+
+class PengajuanService {
+  -pengajuanRepo : PengajuanRepository
+  -auth : AuthService
+  +buatDraft(...) : Pengajuan
+  +ajukan(id : String) : HasilValidasi
+  +batalkan(id : String) : void
+  +milikSaya() : List<Pengajuan>
+}
+
+class AnalisisService {
+  -pengajuanRepo : PengajuanRepository
+  -auth : AuthService
+  +verifikasi(id : String, hasil : HasilVerifikasi) : void
+  +pratinjauAnalisis(id : String, hasil : HasilAnalisis) : HasilValidasi
+  +beriJustifikasi(id : String, kodeAturan : String, teks : String) : void
+  +kirimKeKomite(id : String) : void
+}
+
+class KeputusanService {
+  -pengajuanRepo : PengajuanRepository
+  -auth : AuthService
+  +antreanKomite() : List<Pengajuan>
+  +putuskan(id : String, k : KeputusanKomite) : void
+  +persetujuanKurang(id : String) : TingkatWewenang
+}
+
+class AkadService {
+  -pengajuanRepo : PengajuanRepository
+  -pembiayaanRepo : PembiayaanRepository
+  -factory : PembiayaanFactory
+  +buatAkad(idPengajuan : String) : Akad
+  +tandaTangan(akad : Akad) : void
+  +cairkan(akad : Akad) : Pembiayaan
+}
+
+class BagiHasilService {
+  -pembiayaanRepo : PembiayaanRepository
+  -auth : AuthService
+  +kirimLaporan(id : String, l : LaporanUsaha) : HasilBagi
+  +catatKerugian(id : String, rugi : Money, lalai : boolean) : PembagianKerugian
+}
+
+class PembayaranService {
+  -pembiayaanRepo : PembiayaanRepository
+  -danaSosial : DanaSosial
+  -clock : Clock
+  +tagihanBerikutnya(id : String) : Money
+  +bayar(id : String, s : Setoran) : void
+}
+
+class PemantauanService {
+  -pembiayaanRepo : PembiayaanRepository
+  -katalog : KatalogAturan
+  -clock : Clock
+  +perbaruiKolektibilitas() : void
+  +periksaLaporan(id : String, l : LaporanUsaha) : HasilValidasi
+  +daftarPeringatan() : List<Pelanggaran>
+}
+
+}
+
+package "domain.validasi" {
+interface AturanValidasi<T> {
+  +getKode() : String
+  +getLevel() : LevelValidasi
+  +periksa(objek : T, konteks : KonteksValidasi) : List<Pelanggaran>
+}
+
+abstract class AturanDasar<T> {
+  #kode : String
+  #level : LevelValidasi
+  +getKode() : String
+  +getLevel() : LevelValidasi
+  #langgar(keparahan : TingkatKeparahan, field : String, pesan : String) : Pelanggaran
+  +{abstract} periksa(objek : T, konteks : KonteksValidasi) : List<Pelanggaran>
+}
+
+class PipelineValidasi<T> {
+  -daftarAturan : List<AturanValidasi<T>>
+  +tambah(aturan : AturanValidasi<T>) : PipelineValidasi<T>
+  +jalankan(objek : T, konteks : KonteksValidasi) : HasilValidasi
+}
+
+class HasilValidasi {
+  -daftarPelanggaran : List<Pelanggaran>
+  +adaError() : boolean
+  +adaWarningTanpaJustifikasi() : boolean
+  +adaEskalasi() : boolean
+  +perLevel(level : LevelValidasi) : List<Pelanggaran>
+  +gabung(lain : HasilValidasi) : HasilValidasi
+}
+
+class Pelanggaran {
+  -kodeAturan : String
+  -level : LevelValidasi
+  -keparahan : TingkatKeparahan
+  -field : String
+  -pesan : String
+  -justifikasi : String
+  -dijustifikasiOleh : AccountOfficer
+  +beriJustifikasi(teks : String, oleh : AccountOfficer) : void
+  +isTerselesaikan() : boolean
+}
+
+enum TingkatKeparahan {
+  ERROR
+  WARNING
+  ESKALASI
+}
+
+enum LevelValidasi {
+  L1_FORMAT
+  L2_KONSISTENSI
+  L3_KELAYAKAN
+  L4_SYARIAH
+  L5_OTORISASI
+  L6_PEMANTAUAN
+}
+
+class KonteksValidasi {
+  -tanggal : LocalDate
+  -pengguna : Pengguna
+  -kebijakan : KebijakanProduk
+  -matriks : MatriksWewenang
+  -pengajuanRepo : PengajuanRepository
+  -pembiayaanRepo : PembiayaanRepository
+}
+
+class KebijakanProduk {
+  -jenisAkad : JenisAkad
+  -plafonMin : Money
+  -plafonMaks : Money
+  -tenorMin : int
+  -tenorMaks : int
+  -usiaMinimal : int
+  -usiaMinimalMenikah : int
+  -usiaMaksJatuhTempo : int
+  -lamaUsahaNormal : int
+  -lamaUsahaMinimal : int
+  -rasioAngsuranNormal : BigDecimal
+  -rasioAngsuranMaks : BigDecimal
+  -coverageNormal : BigDecimal
+  -coverageMinimal : BigDecimal
+  -kelipatanPlafonNormal : BigDecimal
+  -kelipatanPlafonMaks : BigDecimal
+  -porsiModalNasabahMin : BigDecimal
+  -rentangNisbahRs : Range
+  -rentangNisbahPls : Range
+  -batasWajibNpwp : Money
+  -masaBerlakuPenilaianBulan : int
+  +{static} untuk(jenis : JenisAkad) : KebijakanProduk
+}
+
+class MatriksWewenang {
+  -daftarTingkat : List<TingkatWewenang>
+  +tingkatUntuk(plafon : Money, adaEskalasi : boolean) : TingkatWewenang
+}
+
+class TingkatWewenang {
+  -plafonMaks : Money
+  -jumlahAnggota : int
+  -perluKepalaCabang : boolean
+  +terpenuhi(keputusan : List<KeputusanKomite>) : boolean
+}
+
+class KatalogAturan {
+  +untukNasabah() : PipelineValidasi<Nasabah>
+  +untukUsaha() : PipelineValidasi<Usaha>
+  +untukPengajuan() : PipelineValidasi<Pengajuan>
+  +untukAnalisis() : PipelineValidasi<Pengajuan>
+  +untukLaporan() : PipelineValidasi<LaporanUsaha>
+}
+
+class AturanFormatNik {
+  +periksa(n : Nasabah, k : KonteksValidasi) : List<Pelanggaran>
+}
+note bottom of AturanFormatNik : VR-01, L1
+
+class AturanNikCocokTanggalLahir {
+  +periksa(n : Nasabah, k : KonteksValidasi) : List<Pelanggaran>
+}
+note bottom of AturanNikCocokTanggalLahir : VR-09, L2
+
+class AturanLamaUsaha {
+  +periksa(u : Usaha, k : KonteksValidasi) : List<Pelanggaran>
+}
+note bottom of AturanLamaUsaha : VR-19, L3
+
+class AturanRasioAngsuran {
+  +periksa(p : Pengajuan, k : KonteksValidasi) : List<Pelanggaran>
+}
+note bottom of AturanRasioAngsuran : VR-24, L3
+
+class AturanCoverageJaminan {
+  +periksa(p : Pengajuan, k : KonteksValidasi) : List<Pelanggaran>
+}
+note bottom of AturanCoverageJaminan : VR-25, L3
+
+class AturanUsahaHalal {
+  +periksa(p : Pengajuan, k : KonteksValidasi) : List<Pelanggaran>
+}
+note bottom of AturanUsahaHalal : VR-32, L4
+
+class AturanNisbahDalamRentang {
+  +periksa(p : Pengajuan, k : KonteksValidasi) : List<Pelanggaran>
+}
+note bottom of AturanNisbahDalamRentang : VR-35, L4
+
+class AturanLainnya {
+}
+note bottom of AturanLainnya : 38 aturan lain, VR-02 s.d. VR-45
+
+}
+
+DomainException <|-- NisbahTidakValidException
+DomainException <|-- TransisiStatusTidakSahException
+DomainException <|-- AksesDitolakException
+DomainException <|-- UsahaTidakHalalException
+DomainException <|-- ValidasiGagalException
+ValidasiGagalException --> "1" HasilValidasi
+Pengguna <|-- Nasabah
+Pengguna <|-- AccountOfficer
+Pengguna <|-- AnggotaKomite
+Pengguna <|-- Admin
+Pengguna --> Peran
+Pengguna ..> Aksi : memeriksa
+Nasabah *-- "1..*" Usaha
+Nasabah --> "1" Nik
+Nasabah --> "1" NomorTelepon
+Nasabah --> JenisKelamin
+Nasabah --> StatusPerkawinan
+AnggotaKomite --> JabatanKomite
+Usaha --> BentukUsaha
+Usaha --> StatusTempatUsaha
+Jaminan --> HubunganPemilik
+Jaminan --> StatusJaminan
+Usaha --> KategoriUsaha
+Jaminan --> JenisJaminan
+Pengajuan --> "1" Nasabah
+Pengajuan o-- "0..*" Jaminan
+Pengajuan --> StatusPengajuan
+Pengajuan *-- "0..1" HasilVerifikasi
+Pengajuan *-- "0..1" HasilAnalisis
+Pengajuan *-- "0..*" KeputusanKomite
+Pengajuan --> TujuanPenggunaan
+Pengajuan *-- "1..*" RincianPenggunaanDana
+Pengajuan --> "0..1" HasilValidasi
+HasilAnalisis --> "1" HasilValidasi
+Pengajuan ..> MatriksWewenang : memeriksa
+Pengajuan *-- "0..*" RiwayatStatus
+HasilAnalisis *-- "1" Skor5C
+KeputusanKomite --> HasilKeputusan
+Akad --> "1" Pengajuan
+Akad --> "1" Nisbah
+Pembiayaan <|-- PembiayaanMudharabah
+Pembiayaan <|-- PembiayaanMusyarakah
+PembiayaanMusyarakah <|-- PembiayaanMusyarakahMutanaqisah
+Pembiayaan --> "1" Akad
+Pembiayaan --> "1" MetodeBagiHasil
+Pembiayaan --> StatusPembiayaan
+Pembiayaan ..> Kolektibilitas : menghitung
+Pembiayaan *-- "1..*" JadwalSetoran
+Pembiayaan *-- "0..*" Setoran
+Pembiayaan *-- "0..*" HasilBagi
+Pembiayaan ..> LaporanUsaha : membaca
+Pembiayaan ..> PembagianKerugian : membuat
+PembiayaanFactory ..> Pembiayaan : membuat
+PembiayaanFactory ..> Akad : membaca
+MetodeBagiHasil <|.. RevenueSharing
+MetodeBagiHasil <|.. ProfitLossSharing
+JenisMetodeBagiHasil ..> MetodeBagiHasil : membuat
+AturanValidasi <|.. AturanDasar
+AturanDasar <|-- AturanFormatNik
+AturanDasar <|-- AturanNikCocokTanggalLahir
+AturanDasar <|-- AturanLamaUsaha
+AturanDasar <|-- AturanRasioAngsuran
+AturanDasar <|-- AturanCoverageJaminan
+AturanDasar <|-- AturanUsahaHalal
+AturanDasar <|-- AturanNisbahDalamRentang
+AturanDasar <|-- AturanLainnya
+PipelineValidasi o-- "1..*" AturanValidasi
+PipelineValidasi ..> HasilValidasi : membuat
+HasilValidasi *-- "0..*" Pelanggaran
+Pelanggaran --> TingkatKeparahan
+Pelanggaran --> LevelValidasi
+AturanValidasi ..> KonteksValidasi : membaca
+KonteksValidasi --> "1" KebijakanProduk
+KonteksValidasi --> "1" MatriksWewenang
+MatriksWewenang *-- "1..*" TingkatWewenang
+KatalogAturan ..> PipelineValidasi : membuat
+Repository <|.. InMemoryRepository
+Repository <|-- PenggunaRepository
+Repository <|-- PengajuanRepository
+Repository <|-- PembiayaanRepository
+AuthService --> PenggunaRepository
+PengajuanService --> PengajuanRepository
+AnalisisService --> PengajuanRepository
+KeputusanService --> PengajuanRepository
+AkadService --> PengajuanRepository
+AkadService --> PembiayaanRepository
+AkadService --> PembiayaanFactory
+BagiHasilService --> PembiayaanRepository
+PembayaranService --> PembiayaanRepository
+PembayaranService --> DanaSosial
+NasabahService --> PenggunaRepository
+NasabahService --> KatalogAturan
+PengajuanService --> KatalogAturan
+AnalisisService --> KatalogAturan
+PemantauanService --> KatalogAturan
+PemantauanService --> PembiayaanRepository
+PengajuanService --> AuthService
+AnalisisService --> AuthService
+KeputusanService --> AuthService
+BagiHasilService --> AuthService
+@enduml

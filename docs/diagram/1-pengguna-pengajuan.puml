@@ -1,0 +1,388 @@
+@startuml
+title SyirkahFund - Pengguna, Nasabah, Pengajuan & Akad
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+set separator none
+
+package "domain.pengguna" {
+abstract class Pengguna {
+  #id : String
+  #username : String
+  #passwordHash : String
+  #nama : String
+  +cekPassword(password : String) : boolean
+  +{abstract} getPeran() : Peran
+  +{abstract} bolehMelakukan(aksi : Aksi) : boolean
+}
+
+class Nasabah {
+  -nik : Nik
+  -namaSesuaiKtp : String
+  -tempatLahir : String
+  -tanggalLahir : LocalDate
+  -jenisKelamin : JenisKelamin
+  -statusPerkawinan : StatusPerkawinan
+  -jumlahTanggungan : int
+  -alamatKtp : String
+  -alamatDomisili : String
+  -telepon : NomorTelepon
+  -email : String
+  -npwp : String
+  -daftarUsaha : List<Usaha>
+  +tambahUsaha(usaha : Usaha) : void
+  +usiaPada(tanggal : LocalDate) : int
+  +getPeran() : Peran
+  +bolehMelakukan(aksi : Aksi) : boolean
+}
+
+class AccountOfficer {
+  -nip : String
+  +getPeran() : Peran
+  +bolehMelakukan(aksi : Aksi) : boolean
+}
+
+class AnggotaKomite {
+  -nip : String
+  -jabatan : JabatanKomite
+  +getPeran() : Peran
+  +bolehMelakukan(aksi : Aksi) : boolean
+}
+
+class Admin {
+  +getPeran() : Peran
+  +bolehMelakukan(aksi : Aksi) : boolean
+}
+
+enum JenisKelamin {
+  LAKI_LAKI
+  PEREMPUAN
+}
+
+enum StatusPerkawinan {
+  BELUM_MENIKAH
+  MENIKAH
+  CERAI
+}
+
+enum JabatanKomite {
+  ANGGOTA_KOMITE
+  KEPALA_CABANG
+}
+
+enum Peran {
+  NASABAH
+  ACCOUNT_OFFICER
+  KOMITE
+  ADMIN
+}
+
+enum Aksi {
+  AJUKAN
+  VERIFIKASI
+  ANALISIS
+  PUTUSKAN
+  TANDA_TANGAN
+  CAIRKAN
+  INPUT_LAPORAN
+  BAYAR
+  TUTUP
+}
+
+}
+
+package "domain.nasabah" {
+class Usaha {
+  -id : String
+  -nama : String
+  -kategori : KategoriUsaha
+  -bentuk : BentukUsaha
+  -nib : String
+  -tanggalMulai : LocalDate
+  -statusTempat : StatusTempatUsaha
+  -tanggalAkhirSewa : LocalDate
+  -jumlahKaryawan : int
+  -pendapatanRataRata : Money
+  -hppRataRata : Money
+  -biayaOperasionalRataRata : Money
+  +labaBersihRataRata() : Money
+  +lamaUsahaBulan(per : LocalDate) : int
+  +sisaSewaBulan(per : LocalDate) : int
+  +isHalal() : boolean
+}
+
+enum BentukUsaha {
+  PERORANGAN
+  CV
+  FIRMA
+}
+
+enum StatusTempatUsaha {
+  MILIK_SENDIRI
+  SEWA
+  MILIK_KELUARGA
+}
+
+enum KategoriUsaha {
+  PERDAGANGAN(true)
+  KULINER(true)
+  JASA(true)
+  PRODUKSI(true)
+  PERTANIAN(true)
+  MINUMAN_KERAS(false)
+  PERJUDIAN(false)
+  PRODUK_BABI(false)
+  RENTENIR(false)
+  -halal : boolean
+  --
+  +isHalal() : boolean
+}
+
+class Jaminan {
+  -id : String
+  -jenis : JenisJaminan
+  -nomorDokumen : String
+  -atasNama : String
+  -hubunganPemilik : HubunganPemilik
+  -nilaiPasar : Money
+  -tanggalPenilaian : LocalDate
+  -status : StatusJaminan
+  +nilaiLikuidasi() : Money
+  +isPenilaianKedaluwarsa(per : LocalDate, batasBulan : int) : boolean
+  +lepas() : void
+  +eksekusi(alasan : PembagianKerugian) : void
+}
+
+enum JenisJaminan {
+  SHM(0.75)
+  SHGB(0.70)
+  BPKB_MOBIL(0.60)
+  BPKB_MOTOR(0.50)
+  DEPOSITO_SYARIAH(0.90)
+  LAINNYA(0.40)
+  -faktorLikuidasi : BigDecimal
+  --
+  +getFaktorLikuidasi() : BigDecimal
+}
+
+enum HubunganPemilik {
+  SENDIRI
+  PASANGAN
+  ORANG_TUA
+}
+
+enum StatusJaminan {
+  DIIKAT
+  DILEPAS
+  DIEKSEKUSI
+}
+
+}
+
+package "domain.pengajuan" {
+class Pengajuan {
+  -id : String
+  -nasabah : Nasabah
+  -usaha : Usaha
+  -jenisAkad : JenisAkad
+  -plafonDiminta : Money
+  -tenorBulan : int
+  -tujuan : TujuanPenggunaan
+  -rincianDana : List<RincianPenggunaanDana>
+  -modalNasabah : Money
+  -sumberModalNasabah : String
+  -proyeksiPendapatan : Money
+  -daftarJaminan : List<Jaminan>
+  -status : StatusPengajuan
+  -verifikasi : HasilVerifikasi
+  -analisis : HasilAnalisis
+  -daftarKeputusan : List<KeputusanKomite>
+  -hasilValidasiTerakhir : HasilValidasi
+  -riwayat : List<RiwayatStatus<StatusPengajuan>>
+  +ajukan(oleh : Nasabah) : void
+  +kembalikanKeDraft(oleh : AccountOfficer, catatan : String) : void
+  +catatVerifikasi(hasil : HasilVerifikasi) : void
+  +catatAnalisis(hasil : HasilAnalisis) : void
+  +tambahKeputusan(k : KeputusanKomite, matriks : MatriksWewenang) : void
+  +totalNilaiLikuidasi() : Money
+  +tanggalJatuhTempo(mulai : LocalDate) : LocalDate
+  +tandaiAkadDitandatangani() : void
+  +batalkan(oleh : Nasabah) : void
+  -ubahStatus(baru : StatusPengajuan, oleh : Pengguna, catatan : String) : void
+}
+
+enum TujuanPenggunaan {
+  STOK_BARANG(true)
+  BAHAN_BAKU(true)
+  PERALATAN_USAHA(true)
+  RENOVASI_TEMPAT_USAHA(true)
+  MODAL_PROYEK(true)
+  KONSUMTIF(false)
+  PELUNASAN_UTANG(false)
+  -produktif : boolean
+  --
+  +isProduktif() : boolean
+}
+
+class RincianPenggunaanDana {
+  -uraian : String
+  -nominal : Money
+}
+
+enum StatusPengajuan {
+  DRAFT
+  DIAJUKAN
+  DIVERIFIKASI
+  DIANALISIS
+  DISETUJUI
+  AKAD_DITANDATANGANI
+  DITOLAK
+  DIBATALKAN
+  --
+  +bisaPindahKe(tujuan : StatusPengajuan) : boolean
+  +isAkhir() : boolean
+}
+
+class HasilVerifikasi {
+  -verifikator : AccountOfficer
+  -tanggalKunjungan : LocalDate
+  -catatanKunjungan : String
+  -dataLengkap : boolean
+}
+
+class HasilAnalisis {
+  -analis : AccountOfficer
+  -labaBersihTerverifikasi : Money
+  -skor : Skor5C
+  -plafonUsulan : Money
+  -nisbahUsulan : Nisbah
+  -metodeUsulan : JenisMetodeBagiHasil
+  -hasilValidasi : HasilValidasi
+  +estimasiAngsuranBulanan(p : Pengajuan) : Money
+  +rasioAngsuran(p : Pengajuan) : BigDecimal
+  +coverageJaminan(p : Pengajuan) : BigDecimal
+  +getRekomendasi() : Rekomendasi
+}
+
+class Skor5C {
+  -character : int
+  -capacity : int
+  -capital : int
+  -collateral : int
+  -condition : int
+  -alasan : Map<String, String>
+  +total() : int
+  +adaNilaiSatu() : boolean
+  +rekomendasi() : Rekomendasi
+}
+
+enum Rekomendasi {
+  LAYAK
+  LAYAK_DENGAN_CATATAN
+  TIDAK_LAYAK
+}
+
+class KeputusanKomite {
+  -pemutus : AnggotaKomite
+  -waktu : LocalDateTime
+  -hasil : HasilKeputusan
+  -plafonFinal : Money
+  -nisbahFinal : Nisbah
+  -metode : JenisMetodeBagiHasil
+  -alasan : String
+}
+
+enum HasilKeputusan {
+  SETUJU
+  TOLAK
+  REVISI
+}
+
+class RiwayatStatus<S> {
+  -dari : S
+  -ke : S
+  -oleh : Pengguna
+  -waktu : LocalDateTime
+  -catatan : String
+}
+
+class Akad {
+  -nomor : String
+  -pengajuan : Pengajuan
+  -jenisAkad : JenisAkad
+  -plafon : Money
+  -modalNasabah : Money
+  -nisbah : Nisbah
+  -metode : JenisMetodeBagiHasil
+  -tenorBulan : int
+  -ttdNasabah : boolean
+  -ttdBank : boolean
+  -tanggalTtd : LocalDate
+  +{static} dariPengajuan(p : Pengajuan) : Akad
+  +tandaTanganNasabah() : void
+  +tandaTanganBank() : void
+  +isSah() : boolean
+}
+
+}
+
+package "domain.validasi" as stub_validasi #F7F7F7 {
+class HasilValidasi
+
+class MatriksWewenang
+
+}
+
+package "domain.common" as stub_common #F7F7F7 {
+class Nik
+
+class Nisbah
+
+class NomorTelepon
+
+}
+
+package "domain.pembiayaan" as stub_pembiayaan #F7F7F7 {
+abstract class Pembiayaan
+
+class PembiayaanFactory
+
+}
+
+Pengguna <|-- Nasabah
+Pengguna <|-- AccountOfficer
+Pengguna <|-- AnggotaKomite
+Pengguna <|-- Admin
+Pengguna --> Peran
+Pengguna ..> Aksi : memeriksa
+Nasabah *-- "1..*" Usaha
+Nasabah --> "1" Nik
+Nasabah --> "1" NomorTelepon
+Nasabah --> JenisKelamin
+Nasabah --> StatusPerkawinan
+AnggotaKomite --> JabatanKomite
+Usaha --> BentukUsaha
+Usaha --> StatusTempatUsaha
+Jaminan --> HubunganPemilik
+Jaminan --> StatusJaminan
+Usaha --> KategoriUsaha
+Jaminan --> JenisJaminan
+Pengajuan --> "1" Nasabah
+Pengajuan o-- "0..*" Jaminan
+Pengajuan --> StatusPengajuan
+Pengajuan *-- "0..1" HasilVerifikasi
+Pengajuan *-- "0..1" HasilAnalisis
+Pengajuan *-- "0..*" KeputusanKomite
+Pengajuan --> TujuanPenggunaan
+Pengajuan *-- "1..*" RincianPenggunaanDana
+Pengajuan --> "0..1" HasilValidasi
+HasilAnalisis --> "1" HasilValidasi
+Pengajuan ..> MatriksWewenang : memeriksa
+Pengajuan *-- "0..*" RiwayatStatus
+HasilAnalisis *-- "1" Skor5C
+KeputusanKomite --> HasilKeputusan
+Akad --> "1" Pengajuan
+Akad --> "1" Nisbah
+Pembiayaan --> "1" Akad
+PembiayaanFactory ..> Akad : membaca
+@enduml

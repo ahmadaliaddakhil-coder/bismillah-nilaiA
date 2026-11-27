@@ -1,0 +1,193 @@
+@startuml
+title SyirkahFund - Pembiayaan & Bagi Hasil
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+set separator none
+
+package "domain.pembiayaan" {
+abstract class Pembiayaan {
+  #id : String
+  #akad : Akad
+  #modalBank : Money
+  #sisaPokok : Money
+  #nisbah : Nisbah
+  #metode : MetodeBagiHasil
+  #status : StatusPembiayaan
+  #jadwal : List<JadwalSetoran>
+  #daftarBagiHasil : List<HasilBagi>
+  #daftarSetoran : List<Setoran>
+  #riwayat : List<RiwayatStatus<StatusPembiayaan>>
+  +hitungBagiHasil(laporan : LaporanUsaha) : HasilBagi  {final}
+  +{abstract} tanggungKerugian(rugi : Money, nasabahLalai : boolean) : PembagianKerugian
+  +{abstract} getJenisAkad() : JenisAkad
+  +terimaSetoran(setoran : Setoran) : void
+  +angsuranPokokBulanan() : Money
+  +tandaiBermasalah() : void
+  +pulihkan() : void
+  +hariTunggakan(per : LocalDate) : int
+  +kolektibilitas(per : LocalDate) : Kolektibilitas
+  +tandaiMampuMenunda(oleh : AccountOfficer) : void
+  +tutupMacet(oleh : Admin) : void
+  #ubahStatus(baru : StatusPembiayaan, oleh : Pengguna) : void
+}
+
+class PembiayaanMudharabah {
+  +tanggungKerugian(rugi : Money, nasabahLalai : boolean) : PembagianKerugian
+  +getJenisAkad() : JenisAkad
+}
+
+class PembiayaanMusyarakah {
+  #modalNasabah : Money
+  +porsiModalBank() : BigDecimal
+  +porsiModalNasabah() : BigDecimal
+  +tanggungKerugian(rugi : Money, nasabahLalai : boolean) : PembagianKerugian
+  +getJenisAkad() : JenisAkad
+}
+
+class PembiayaanMusyarakahMutanaqisah {
+  +terimaSetoran(setoran : Setoran) : void
+  +porsiModalBank() : BigDecimal
+  +getJenisAkad() : JenisAkad
+}
+note bottom of PembiayaanMusyarakahMutanaqisah : opsional (nice-to-have)
+
+class PembiayaanFactory {
+  +buatDari(akad : Akad) : Pembiayaan
+}
+
+enum StatusPembiayaan {
+  AKTIF
+  BERMASALAH
+  LUNAS
+  MACET
+  --
+  +bisaPindahKe(tujuan : StatusPembiayaan) : boolean
+}
+
+enum Kolektibilitas {
+  LANCAR(1)
+  DALAM_PERHATIAN_KHUSUS(2)
+  KURANG_LANCAR(3)
+  DIRAGUKAN(4)
+  MACET(5)
+  --
+  +{static} dariHariTunggakan(hari : int) : Kolektibilitas
+}
+
+enum JenisAkad {
+  MUDHARABAH
+  MUSYARAKAH
+  MUSYARAKAH_MUTANAQISAH
+}
+
+class JadwalSetoran {
+  -ke : int
+  -jatuhTempo : LocalDate
+  -pokok : Money
+  -lunas : boolean
+}
+
+class Setoran {
+  -id : String
+  -tanggal : LocalDate
+  -periode : YearMonth
+  -pokok : Money
+  -bagiHasil : Money
+  -tazir : Money
+  -nomorReferensi : String
+  +total() : Money
+}
+
+class LaporanUsaha {
+  -periode : YearMonth
+  -pendapatan : Money
+  -hpp : Money
+  -biayaOperasional : Money
+  -nomorBukti : String
+  -tanggalKirim : LocalDate
+  -dilaporkanOleh : Pengguna
+  +laba() : Money
+  +isRugi() : boolean
+}
+
+class HasilBagi {
+  -periode : YearMonth
+  -dasar : Money
+  -bagianBank : Money
+  -bagianNasabah : Money
+  -metode : String
+}
+
+class PembagianKerugian {
+  -totalRugi : Money
+  -tanggunganBank : Money
+  -tanggunganNasabah : Money
+  -nasabahLalai : boolean
+}
+
+class DanaSosial {
+  -saldo : Money
+  +terima(jumlah : Money, sumber : String) : void
+}
+note bottom of DanaSosial : opsional (ta'zir)
+
+}
+
+package "domain.bagihasil" {
+interface MetodeBagiHasil {
+  +hitungDasar(laporan : LaporanUsaha) : Money
+  +getNama() : String
+}
+
+class RevenueSharing {
+  +hitungDasar(laporan : LaporanUsaha) : Money
+  +getNama() : String
+}
+
+class ProfitLossSharing {
+  +hitungDasar(laporan : LaporanUsaha) : Money
+  +getNama() : String
+}
+
+enum JenisMetodeBagiHasil {
+  REVENUE_SHARING
+  PROFIT_LOSS_SHARING
+  --
+  +buatStrategi() : MetodeBagiHasil
+}
+
+}
+
+package "domain.pengajuan" as stub_pengajuan #F7F7F7 {
+class Akad
+
+}
+
+package "service" as stub_service #F7F7F7 {
+class AkadService
+
+class PembayaranService
+
+}
+
+Pembiayaan <|-- PembiayaanMudharabah
+Pembiayaan <|-- PembiayaanMusyarakah
+PembiayaanMusyarakah <|-- PembiayaanMusyarakahMutanaqisah
+Pembiayaan --> "1" Akad
+Pembiayaan --> "1" MetodeBagiHasil
+Pembiayaan --> StatusPembiayaan
+Pembiayaan ..> Kolektibilitas : menghitung
+Pembiayaan *-- "1..*" JadwalSetoran
+Pembiayaan *-- "0..*" Setoran
+Pembiayaan *-- "0..*" HasilBagi
+Pembiayaan ..> LaporanUsaha : membaca
+Pembiayaan ..> PembagianKerugian : membuat
+PembiayaanFactory ..> Pembiayaan : membuat
+PembiayaanFactory ..> Akad : membaca
+MetodeBagiHasil <|.. RevenueSharing
+MetodeBagiHasil <|.. ProfitLossSharing
+JenisMetodeBagiHasil ..> MetodeBagiHasil : membuat
+AkadService --> PembiayaanFactory
+PembayaranService --> DanaSosial
+@enduml

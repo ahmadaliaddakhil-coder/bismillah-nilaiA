@@ -1,0 +1,90 @@
+@startuml
+title SyirkahFund - Common (value object & exception)
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+set separator none
+
+package "domain.common" {
+class Money {
+  -nilai : BigDecimal
+  +{static} NOL : Money
+  +{static} of(nilai : String) : Money
+  +tambah(lain : Money) : Money
+  +kurang(lain : Money) : Money
+  +kali(faktor : BigDecimal) : Money
+  +isNegatif() : boolean
+  +isNol() : boolean
+  +format() : String
+}
+
+class Nisbah {
+  -bagianBank : BigDecimal
+  -bagianNasabah : BigDecimal
+  +Nisbah(bank : BigDecimal, nasabah : BigDecimal)
+  +untukBank(dasar : Money) : Money
+  +untukNasabah(dasar : Money) : Money
+}
+
+class Nik {
+  -nilai : String
+  +Nik(nilai : String)
+  +kodeWilayah() : String
+  +tanggalLahirTersirat() : LocalDate
+  +jenisKelaminTersirat() : JenisKelamin
+}
+
+class NomorTelepon {
+  -nilai : String
+  +NomorTelepon(nilai : String)
+  +formatInternasional() : String
+}
+
+abstract class DomainException {
+  +DomainException(pesan : String)
+}
+
+class ValidasiGagalException {
+  -hasil : HasilValidasi
+  +getHasil() : HasilValidasi
+}
+
+class NisbahTidakValidException {
+}
+
+class TransisiStatusTidakSahException {
+}
+
+class AksesDitolakException {
+}
+
+class UsahaTidakHalalException {
+}
+
+}
+
+package "domain.pengajuan" as stub_pengajuan #F7F7F7 {
+class Akad
+
+}
+
+package "domain.validasi" as stub_validasi #F7F7F7 {
+class HasilValidasi
+
+}
+
+package "domain.pengguna" as stub_pengguna #F7F7F7 {
+class Nasabah
+
+}
+
+DomainException <|-- NisbahTidakValidException
+DomainException <|-- TransisiStatusTidakSahException
+DomainException <|-- AksesDitolakException
+DomainException <|-- UsahaTidakHalalException
+DomainException <|-- ValidasiGagalException
+ValidasiGagalException --> "1" HasilValidasi
+Nasabah --> "1" Nik
+Nasabah --> "1" NomorTelepon
+Akad --> "1" Nisbah
+@enduml
