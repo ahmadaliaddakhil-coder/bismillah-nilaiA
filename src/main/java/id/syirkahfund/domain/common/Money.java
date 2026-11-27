@@ -66,4 +66,6 @@ public final class Money implements Comparable<Money> {
     public int compareTo(Money lain) {
         throw new UnsupportedOperationException("TODO TOLERAN-18");
     }
+
+    // TODO TOLERAN-18: override equals, hashCode, dan toString (value object dibandingkan berdasarkan nilai).
 }

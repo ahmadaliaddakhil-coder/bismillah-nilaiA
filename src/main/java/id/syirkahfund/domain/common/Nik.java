@@ -33,4 +33,6 @@ public final class Nik {
     public String getNilai() {
         return nilai;
     }
+
+    // TODO TOLERAN-18: override equals, hashCode, dan toString (value object dibandingkan berdasarkan nilai).
 }

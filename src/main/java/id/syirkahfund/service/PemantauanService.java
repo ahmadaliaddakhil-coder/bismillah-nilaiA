@@ -18,11 +18,14 @@ public class PemantauanService {
 
     private final PembiayaanRepository pembiayaanRepo;
     private final KatalogAturan katalog;
+    private final KonteksFactory konteksFactory;
     private final Clock clock;
 
-    public PemantauanService(PembiayaanRepository pembiayaanRepo, KatalogAturan katalog, Clock clock) {
+    public PemantauanService(PembiayaanRepository pembiayaanRepo, KatalogAturan katalog,
+                             KonteksFactory konteksFactory, Clock clock) {
         this.pembiayaanRepo = Objects.requireNonNull(pembiayaanRepo, "pembiayaanRepo");
         this.katalog = Objects.requireNonNull(katalog, "katalog");
+        this.konteksFactory = Objects.requireNonNull(konteksFactory, "konteksFactory");
         this.clock = Objects.requireNonNull(clock, "clock");
     }
 

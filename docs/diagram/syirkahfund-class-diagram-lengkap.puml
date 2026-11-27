@@ -266,6 +266,7 @@ class Pengajuan {
   +tanggalJatuhTempo(mulai : LocalDate) : LocalDate
   +tandaiAkadDitandatangani() : void
   +batalkan(oleh : Nasabah) : void
+  +catatHasilValidasi(hasil : HasilValidasi) : void
   -ubahStatus(baru : StatusPengajuan, oleh : Pengguna, catatan : String) : void
 }
 
@@ -320,6 +321,7 @@ class HasilAnalisis {
   +rasioAngsuran(p : Pengajuan) : BigDecimal
   +coverageJaminan(p : Pengajuan) : BigDecimal
   +getRekomendasi() : Rekomendasi
+  +catatHasilValidasi(hasil : HasilValidasi) : void
 }
 
 class Skor5C {
@@ -377,8 +379,8 @@ class Akad {
   -ttdBank : boolean
   -tanggalTtd : LocalDate
   +{static} dariPengajuan(p : Pengajuan) : Akad
-  +tandaTanganNasabah() : void
-  +tandaTanganBank() : void
+  +tandaTanganNasabah(tanggal : LocalDate) : void
+  +tandaTanganBank(tanggal : LocalDate) : void
   +isSah() : boolean
 }
 
@@ -570,6 +572,15 @@ interface PembiayaanRepository {
 }
 
 package "service" {
+class KonteksFactory {
+  -auth : AuthService
+  -matriks : MatriksWewenang
+  -pengajuanRepo : PengajuanRepository
+  -pembiayaanRepo : PembiayaanRepository
+  -clock : Clock
+  +buat() : KonteksValidasi
+}
+
 class AuthService {
   -penggunaRepo : PenggunaRepository
   -penggunaAktif : Pengguna
@@ -731,8 +742,8 @@ class KebijakanProduk {
   -kelipatanPlafonNormal : BigDecimal
   -kelipatanPlafonMaks : BigDecimal
   -porsiModalNasabahMin : BigDecimal
-  -rentangNisbahRs : Range
-  -rentangNisbahPls : Range
+  -rentangNisbahRs : Rentang
+  -rentangNisbahPls : Rentang
   -batasWajibNpwp : Money
   -masaBerlakuPenilaianBulan : int
   +{static} untuk(jenis : JenisAkad) : KebijakanProduk
@@ -740,6 +751,7 @@ class KebijakanProduk {
 
 class MatriksWewenang {
   -daftarTingkat : List<TingkatWewenang>
+  +{static} standar() : MatriksWewenang
   +tingkatUntuk(plafon : Money, adaEskalasi : boolean) : TingkatWewenang
 }
 

@@ -199,6 +199,32 @@ PembayaranService  : Money tagihanBerikutnya(String idPembiayaan); void bayar(St
 PemantauanService  : void perbaruiKolektibilitas(); HasilValidasi periksaLaporan(String idPembiayaan, LaporanUsaha l); List<Pelanggaran> daftarPeringatan();
 ```
 
+### Tambahan kontrak (disepakati 28-11-2026, TOLERAN-17)
+
+```java
+// ===== service =====
+public class KonteksFactory {                                       // satu-satunya pembuat KonteksValidasi
+    public KonteksFactory(AuthService auth, MatriksWewenang matriks, PengajuanRepository pengajuanRepo,
+                          PembiayaanRepository pembiayaanRepo, Clock clock);
+    public KonteksValidasi buat();                                  // tanggal dari Clock, pengguna aktif (null untuk proses sistem)
+}
+// Service yang menjalankan validasi (Nasabah, Pengajuan, Analisis, Keputusan, Akad, BagiHasil, Pemantauan)
+// menerima KonteksFactory lewat konstruktor, sebelum parameter Clock.
+
+// ===== domain.pengajuan =====
+Akad          : void tandaTanganNasabah(LocalDate tanggal); void tandaTanganBank(LocalDate tanggal);   // tanggal dari Clock service
+Pengajuan     : void catatHasilValidasi(HasilValidasi hasil);       // mengisi hasilValidasiTerakhir
+HasilAnalisis : void catatHasilValidasi(HasilValidasi hasil);       // mengisi hasilValidasi
+
+// ===== domain.validasi =====
+MatriksWewenang : static MatriksWewenang standar();                 // ≤100 jt: 1; ≤250 jt: 2; >250 jt: 2 + Kepala Cabang
+KebijakanProduk : record Rentang(BigDecimal min, BigDecimal maks)   // pengganti tipe Range di class diagram
+```
+
+- `PengajuanService.simpanDraft(form)`: `Usaha` dicari dari `getDaftarUsaha()` nasabah yang sedang login berdasarkan `form.idUsaha()`; jika tidak ditemukan → `IllegalArgumentException`.
+- `Money`, `Nisbah`, `Nik`, `NomorTelepon` meng-override `equals`, `hashCode`, `toString` berdasarkan nilai (lingkup TOLERAN-18).
+- Exception berada langsung di package `domain.common`; `InMemoryRepository` dan implementasinya di `repository.inmemory`.
+
 **Pola hasil service:**
 - Method yang tugasnya hanya memeriksa/mengubah status → mengembalikan `HasilValidasi` (UI menampilkannya di panel).
 - Method yang menghasilkan objek (`kirimLaporan`, `cairkan`, `buatAkad`) → melempar `ValidasiGagalException` (berisi `HasilValidasi`) jika ada ERROR.

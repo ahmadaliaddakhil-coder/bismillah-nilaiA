@@ -90,8 +90,8 @@ class KebijakanProduk {
   -kelipatanPlafonNormal : BigDecimal
   -kelipatanPlafonMaks : BigDecimal
   -porsiModalNasabahMin : BigDecimal
-  -rentangNisbahRs : Range
-  -rentangNisbahPls : Range
+  -rentangNisbahRs : Rentang
+  -rentangNisbahPls : Rentang
   -batasWajibNpwp : Money
   -masaBerlakuPenilaianBulan : int
   +{static} untuk(jenis : JenisAkad) : KebijakanProduk
@@ -99,6 +99,7 @@ class KebijakanProduk {
 
 class MatriksWewenang {
   -daftarTingkat : List<TingkatWewenang>
+  +{static} standar() : MatriksWewenang
   +tingkatUntuk(plafon : Money, adaEskalasi : boolean) : TingkatWewenang
 }
 

@@ -52,6 +52,11 @@ public class HasilAnalisis {
         throw new UnsupportedOperationException("TODO TOLERAN-30");
     }
 
+    /** Menyimpan hasil validasi analisis terbaru (dipanggil AnalisisService setelah pipeline dijalankan). */
+    public void catatHasilValidasi(HasilValidasi hasil) {
+        this.hasilValidasi = Objects.requireNonNull(hasil, "hasil");
+    }
+
     public AccountOfficer getAnalis() {
         return analis;
     }

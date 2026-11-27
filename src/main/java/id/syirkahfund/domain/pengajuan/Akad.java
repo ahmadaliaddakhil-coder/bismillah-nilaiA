@@ -43,11 +43,13 @@ public class Akad {
         throw new UnsupportedOperationException("TODO TOLERAN-30");
     }
 
-    public void tandaTanganNasabah() {
+    /** @param tanggal tanggal tanda tangan (dari Clock di service; domain tidak membaca jam sistem) */
+    public void tandaTanganNasabah(LocalDate tanggal) {
         throw new UnsupportedOperationException("TODO TOLERAN-30");
     }
 
-    public void tandaTanganBank() {
+    /** @param tanggal tanggal tanda tangan (dari Clock di service; domain tidak membaca jam sistem) */
+    public void tandaTanganBank(LocalDate tanggal) {
         throw new UnsupportedOperationException("TODO TOLERAN-30");
     }
 

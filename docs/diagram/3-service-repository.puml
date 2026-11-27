@@ -6,6 +6,15 @@ hide empty members
 set separator none
 
 package "service" {
+class KonteksFactory {
+  -auth : AuthService
+  -matriks : MatriksWewenang
+  -pengajuanRepo : PengajuanRepository
+  -pembiayaanRepo : PembiayaanRepository
+  -clock : Clock
+  +buat() : KonteksValidasi
+}
+
 class AuthService {
   -penggunaRepo : PenggunaRepository
   -penggunaAktif : Pengguna

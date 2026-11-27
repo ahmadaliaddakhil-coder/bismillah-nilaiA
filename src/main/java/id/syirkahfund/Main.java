@@ -15,7 +15,8 @@ public class Main extends Application {
     @Override
     public void start(Stage stage) {
         // TOLERAN-27: di sinilah repository (InMemory*) dan semua service dibuat SEKALI
-        // (dengan Clock.systemDefaultZone()), lalu dioper ke controller lewat SceneManager.
+        // (dengan Clock.systemDefaultZone(), MatriksWewenang.standar(), dan satu KonteksFactory),
+        // lalu dioper ke controller lewat SceneManager.
         // Jangan membuat service di dalam controller.
         Label label = new Label("Kerangka SyirkahFund siap — lihat Linear untuk mulai");
         stage.setTitle("SyirkahFund");

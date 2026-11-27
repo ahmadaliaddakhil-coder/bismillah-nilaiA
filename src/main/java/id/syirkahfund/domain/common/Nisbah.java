@@ -42,4 +42,6 @@ public final class Nisbah {
     public BigDecimal getBagianNasabah() {
         return bagianNasabah;
     }
+
+    // TODO TOLERAN-18: override equals, hashCode, dan toString (value object dibandingkan berdasarkan nilai).
 }

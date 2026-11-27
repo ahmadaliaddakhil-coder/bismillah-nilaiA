@@ -18,6 +18,11 @@ public class MatriksWewenang {
         this.daftarTingkat = new ArrayList<>(Objects.requireNonNull(daftarTingkat, "daftarTingkat"));
     }
 
+    /** Matriks bawaan AGENTS.md bagian 8: ≤ Rp100 jt 1 anggota; ≤ Rp250 jt 2 anggota; > Rp250 jt 2 + Kepala Cabang. */
+    public static MatriksWewenang standar() {
+        throw new UnsupportedOperationException("TODO TOLERAN-23");
+    }
+
     /** ≤ Rp100 jt: 1 anggota; ≤ Rp250 jt: 2 anggota; > Rp250 jt: 2 + Kepala Cabang; eskalasi: + Kepala Cabang. */
     public TingkatWewenang tingkatUntuk(Money plafon, boolean adaEskalasi) {
         throw new UnsupportedOperationException("TODO TOLERAN-23");

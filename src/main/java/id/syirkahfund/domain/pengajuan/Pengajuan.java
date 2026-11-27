@@ -99,6 +99,11 @@ public class Pengajuan {
         throw new UnsupportedOperationException("TODO TOLERAN-29");
     }
 
+    /** Menyimpan hasil validasi terbaru (dipanggil service setelah pipeline dijalankan). */
+    public void catatHasilValidasi(HasilValidasi hasil) {
+        this.hasilValidasiTerakhir = Objects.requireNonNull(hasil, "hasil");
+    }
+
     /** Cek bisaPindahKe, lempar TransisiStatusTidakSahException bila tidak sah, catat RiwayatStatus. */
     private void ubahStatus(StatusPengajuan baru, Pengguna oleh, String catatan) {
         throw new UnsupportedOperationException("TODO TOLERAN-29");

@@ -43,7 +43,7 @@ Domain **tidak boleh** meng-import `javafx.*`, `service`, atau `ui`.
 | `domain.validasi.aturan` | satu kelas per aturan `VRxxNamaAturan` (lihat `package-info.java`) | sesuai issue |
 | `repository`, `repository.inmemory` | interface repository + implementasi in-memory | B |
 
-Konteks lengkap, kontrak bersama, dan konvensi kode ada di [`AGENT.md`](AGENT.md).
+Konteks lengkap, kontrak bersama, dan konvensi kode ada di [`AGENTS.md`](AGENTS.md) (salinan identik: `CLAUDE.md`).
 
 ## Alur kerja Git
 
@@ -54,7 +54,7 @@ Konteks lengkap, kontrak bersama, dan konvensi kode ada di [`AGENT.md`](AGENT.md
 5. Minimal **1 reviewer** dari anggota lain → **squash merge** ke `main` → issue **Done**.
 6. Pull/rebase `main` setiap selesai satu issue.
 
-Kontrak bersama (AGENT.md bagian 7) **tidak boleh diubah** tanpa persetujuan kelompok.
+Kontrak bersama (AGENTS.md bagian 7) **tidak boleh diubah** tanpa persetujuan kelompok.
 
 ## Tautan
 

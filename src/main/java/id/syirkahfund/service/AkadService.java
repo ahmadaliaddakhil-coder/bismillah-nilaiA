@@ -20,14 +20,16 @@ public class AkadService {
     private final PembiayaanRepository pembiayaanRepo;
     private final PembiayaanFactory factory;
     private final AuthService auth;
+    private final KonteksFactory konteksFactory;
     private final Clock clock;
 
     public AkadService(PengajuanRepository pengajuanRepo, PembiayaanRepository pembiayaanRepo,
-                       PembiayaanFactory factory, AuthService auth, Clock clock) {
+                       PembiayaanFactory factory, AuthService auth, KonteksFactory konteksFactory, Clock clock) {
         this.pengajuanRepo = Objects.requireNonNull(pengajuanRepo, "pengajuanRepo");
         this.pembiayaanRepo = Objects.requireNonNull(pembiayaanRepo, "pembiayaanRepo");
         this.factory = Objects.requireNonNull(factory, "factory");
         this.auth = Objects.requireNonNull(auth, "auth");
+        this.konteksFactory = Objects.requireNonNull(konteksFactory, "konteksFactory");
         this.clock = Objects.requireNonNull(clock, "clock");
     }
 

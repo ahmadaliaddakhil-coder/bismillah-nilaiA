@@ -20,13 +20,15 @@ public class KeputusanService {
     private final PengajuanRepository pengajuanRepo;
     private final AuthService auth;
     private final MatriksWewenang matriks;
+    private final KonteksFactory konteksFactory;
     private final Clock clock;
 
     public KeputusanService(PengajuanRepository pengajuanRepo, AuthService auth, MatriksWewenang matriks,
-                            Clock clock) {
+                            KonteksFactory konteksFactory, Clock clock) {
         this.pengajuanRepo = Objects.requireNonNull(pengajuanRepo, "pengajuanRepo");
         this.auth = Objects.requireNonNull(auth, "auth");
         this.matriks = Objects.requireNonNull(matriks, "matriks");
+        this.konteksFactory = Objects.requireNonNull(konteksFactory, "konteksFactory");
         this.clock = Objects.requireNonNull(clock, "clock");
     }
 

@@ -19,13 +19,15 @@ public class BagiHasilService {
     private final PembiayaanRepository pembiayaanRepo;
     private final AuthService auth;
     private final KatalogAturan katalog;
+    private final KonteksFactory konteksFactory;
     private final Clock clock;
 
     public BagiHasilService(PembiayaanRepository pembiayaanRepo, AuthService auth, KatalogAturan katalog,
-                            Clock clock) {
+                            KonteksFactory konteksFactory, Clock clock) {
         this.pembiayaanRepo = Objects.requireNonNull(pembiayaanRepo, "pembiayaanRepo");
         this.auth = Objects.requireNonNull(auth, "auth");
         this.katalog = Objects.requireNonNull(katalog, "katalog");
+        this.konteksFactory = Objects.requireNonNull(konteksFactory, "konteksFactory");
         this.clock = Objects.requireNonNull(clock, "clock");
     }
 
