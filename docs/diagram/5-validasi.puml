@@ -1,0 +1,212 @@
+@startuml
+title SyirkahFund - Validasi Bertingkat
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+set separator none
+
+package "domain.validasi" {
+interface AturanValidasi<T> {
+  +getKode() : String
+  +getLevel() : LevelValidasi
+  +periksa(objek : T, konteks : KonteksValidasi) : List<Pelanggaran>
+}
+
+abstract class AturanDasar<T> {
+  #kode : String
+  #level : LevelValidasi
+  +getKode() : String
+  +getLevel() : LevelValidasi
+  #langgar(keparahan : TingkatKeparahan, field : String, pesan : String) : Pelanggaran
+  +{abstract} periksa(objek : T, konteks : KonteksValidasi) : List<Pelanggaran>
+}
+
+class PipelineValidasi<T> {
+  -daftarAturan : List<AturanValidasi<T>>
+  +tambah(aturan : AturanValidasi<T>) : PipelineValidasi<T>
+  +jalankan(objek : T, konteks : KonteksValidasi) : HasilValidasi
+}
+
+class HasilValidasi {
+  -daftarPelanggaran : List<Pelanggaran>
+  +adaError() : boolean
+  +adaWarningTanpaJustifikasi() : boolean
+  +adaEskalasi() : boolean
+  +perLevel(level : LevelValidasi) : List<Pelanggaran>
+  +gabung(lain : HasilValidasi) : HasilValidasi
+}
+
+class Pelanggaran {
+  -kodeAturan : String
+  -level : LevelValidasi
+  -keparahan : TingkatKeparahan
+  -field : String
+  -pesan : String
+  -justifikasi : String
+  -dijustifikasiOleh : AccountOfficer
+  +beriJustifikasi(teks : String, oleh : AccountOfficer) : void
+  +isTerselesaikan() : boolean
+}
+
+enum TingkatKeparahan {
+  ERROR
+  WARNING
+  ESKALASI
+}
+
+enum LevelValidasi {
+  L1_FORMAT
+  L2_KONSISTENSI
+  L3_KELAYAKAN
+  L4_SYARIAH
+  L5_OTORISASI
+  L6_PEMANTAUAN
+}
+
+class KonteksValidasi {
+  -tanggal : LocalDate
+  -pengguna : Pengguna
+  -kebijakan : KebijakanProduk
+  -matriks : MatriksWewenang
+  -pengajuanRepo : PengajuanRepository
+  -pembiayaanRepo : PembiayaanRepository
+}
+
+class KebijakanProduk {
+  -jenisAkad : JenisAkad
+  -plafonMin : Money
+  -plafonMaks : Money
+  -tenorMin : int
+  -tenorMaks : int
+  -usiaMinimal : int
+  -usiaMinimalMenikah : int
+  -usiaMaksJatuhTempo : int
+  -lamaUsahaNormal : int
+  -lamaUsahaMinimal : int
+  -rasioAngsuranNormal : BigDecimal
+  -rasioAngsuranMaks : BigDecimal
+  -coverageNormal : BigDecimal
+  -coverageMinimal : BigDecimal
+  -kelipatanPlafonNormal : BigDecimal
+  -kelipatanPlafonMaks : BigDecimal
+  -porsiModalNasabahMin : BigDecimal
+  -rentangNisbahRs : Rentang
+  -rentangNisbahPls : Rentang
+  -batasWajibNpwp : Money
+  -masaBerlakuPenilaianBulan : int
+  +{static} untuk(jenis : JenisAkad) : KebijakanProduk
+}
+
+class MatriksWewenang {
+  -daftarTingkat : List<TingkatWewenang>
+  +{static} standar() : MatriksWewenang
+  +tingkatUntuk(plafon : Money, adaEskalasi : boolean) : TingkatWewenang
+}
+
+class TingkatWewenang {
+  -plafonMaks : Money
+  -jumlahAnggota : int
+  -perluKepalaCabang : boolean
+  +terpenuhi(keputusan : List<KeputusanKomite>) : boolean
+}
+
+class KatalogAturan {
+  +untukNasabah() : PipelineValidasi<Nasabah>
+  +untukUsaha() : PipelineValidasi<Usaha>
+  +untukPengajuan() : PipelineValidasi<Pengajuan>
+  +untukAnalisis() : PipelineValidasi<Pengajuan>
+  +untukLaporan() : PipelineValidasi<LaporanUsaha>
+}
+
+class AturanFormatNik {
+  +periksa(n : Nasabah, k : KonteksValidasi) : List<Pelanggaran>
+}
+note bottom of AturanFormatNik : VR-01, L1
+
+class AturanNikCocokTanggalLahir {
+  +periksa(n : Nasabah, k : KonteksValidasi) : List<Pelanggaran>
+}
+note bottom of AturanNikCocokTanggalLahir : VR-09, L2
+
+class AturanLamaUsaha {
+  +periksa(u : Usaha, k : KonteksValidasi) : List<Pelanggaran>
+}
+note bottom of AturanLamaUsaha : VR-19, L3
+
+class AturanRasioAngsuran {
+  +periksa(p : Pengajuan, k : KonteksValidasi) : List<Pelanggaran>
+}
+note bottom of AturanRasioAngsuran : VR-24, L3
+
+class AturanCoverageJaminan {
+  +periksa(p : Pengajuan, k : KonteksValidasi) : List<Pelanggaran>
+}
+note bottom of AturanCoverageJaminan : VR-25, L3
+
+class AturanUsahaHalal {
+  +periksa(p : Pengajuan, k : KonteksValidasi) : List<Pelanggaran>
+}
+note bottom of AturanUsahaHalal : VR-32, L4
+
+class AturanNisbahDalamRentang {
+  +periksa(p : Pengajuan, k : KonteksValidasi) : List<Pelanggaran>
+}
+note bottom of AturanNisbahDalamRentang : VR-35, L4
+
+class AturanLainnya {
+}
+note bottom of AturanLainnya : 38 aturan lain, VR-02 s.d. VR-45
+
+}
+
+package "service" as stub_service #F7F7F7 {
+class AnalisisService
+
+class NasabahService
+
+class PemantauanService
+
+class PengajuanService
+
+}
+
+package "domain.pengajuan" as stub_pengajuan #F7F7F7 {
+class HasilAnalisis
+
+class Pengajuan
+
+}
+
+package "domain.common" as stub_common #F7F7F7 {
+class ValidasiGagalException
+
+}
+
+ValidasiGagalException --> "1" HasilValidasi
+Pengajuan --> "0..1" HasilValidasi
+HasilAnalisis --> "1" HasilValidasi
+Pengajuan ..> MatriksWewenang : memeriksa
+AturanValidasi <|.. AturanDasar
+AturanDasar <|-- AturanFormatNik
+AturanDasar <|-- AturanNikCocokTanggalLahir
+AturanDasar <|-- AturanLamaUsaha
+AturanDasar <|-- AturanRasioAngsuran
+AturanDasar <|-- AturanCoverageJaminan
+AturanDasar <|-- AturanUsahaHalal
+AturanDasar <|-- AturanNisbahDalamRentang
+AturanDasar <|-- AturanLainnya
+PipelineValidasi o-- "1..*" AturanValidasi
+PipelineValidasi ..> HasilValidasi : membuat
+HasilValidasi *-- "0..*" Pelanggaran
+Pelanggaran --> TingkatKeparahan
+Pelanggaran --> LevelValidasi
+AturanValidasi ..> KonteksValidasi : membaca
+KonteksValidasi --> "1" KebijakanProduk
+KonteksValidasi --> "1" MatriksWewenang
+MatriksWewenang *-- "1..*" TingkatWewenang
+KatalogAturan ..> PipelineValidasi : membuat
+NasabahService --> KatalogAturan
+PengajuanService --> KatalogAturan
+AnalisisService --> KatalogAturan
+PemantauanService --> KatalogAturan
+@enduml

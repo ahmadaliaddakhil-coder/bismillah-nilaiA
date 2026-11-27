@@ -1,0 +1,161 @@
+@startuml
+title SyirkahFund - Service & Repository
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+set separator none
+
+package "service" {
+class KonteksFactory {
+  -auth : AuthService
+  -matriks : MatriksWewenang
+  -pengajuanRepo : PengajuanRepository
+  -pembiayaanRepo : PembiayaanRepository
+  -clock : Clock
+  +buat() : KonteksValidasi
+}
+
+class AuthService {
+  -penggunaRepo : PenggunaRepository
+  -penggunaAktif : Pengguna
+  +login(username : String, password : String) : Pengguna
+  +logout() : void
+  +wajibBoleh(aksi : Aksi) : void
+}
+
+class NasabahService {
+  -penggunaRepo : PenggunaRepository
+  -katalog : KatalogAturan
+  +simpanNasabah(n : Nasabah) : HasilValidasi
+  +simpanUsaha(n : Nasabah, u : Usaha) : HasilValidasi
+}
+
+class PengajuanService {
+  -pengajuanRepo : PengajuanRepository
+  -auth : AuthService
+  +buatDraft(...) : Pengajuan
+  +ajukan(id : String) : HasilValidasi
+  +batalkan(id : String) : void
+  +milikSaya() : List<Pengajuan>
+}
+
+class AnalisisService {
+  -pengajuanRepo : PengajuanRepository
+  -auth : AuthService
+  +verifikasi(id : String, hasil : HasilVerifikasi) : void
+  +pratinjauAnalisis(id : String, hasil : HasilAnalisis) : HasilValidasi
+  +beriJustifikasi(id : String, kodeAturan : String, teks : String) : void
+  +kirimKeKomite(id : String) : void
+}
+
+class KeputusanService {
+  -pengajuanRepo : PengajuanRepository
+  -auth : AuthService
+  +antreanKomite() : List<Pengajuan>
+  +putuskan(id : String, k : KeputusanKomite) : void
+  +persetujuanKurang(id : String) : TingkatWewenang
+}
+
+class AkadService {
+  -pengajuanRepo : PengajuanRepository
+  -pembiayaanRepo : PembiayaanRepository
+  -factory : PembiayaanFactory
+  +buatAkad(idPengajuan : String) : Akad
+  +tandaTangan(akad : Akad) : void
+  +cairkan(akad : Akad) : Pembiayaan
+}
+
+class BagiHasilService {
+  -pembiayaanRepo : PembiayaanRepository
+  -auth : AuthService
+  +kirimLaporan(id : String, l : LaporanUsaha) : HasilBagi
+  +catatKerugian(id : String, rugi : Money, lalai : boolean) : PembagianKerugian
+}
+
+class PembayaranService {
+  -pembiayaanRepo : PembiayaanRepository
+  -danaSosial : DanaSosial
+  -clock : Clock
+  +tagihanBerikutnya(id : String) : Money
+  +bayar(id : String, s : Setoran) : void
+}
+
+class PemantauanService {
+  -pembiayaanRepo : PembiayaanRepository
+  -katalog : KatalogAturan
+  -clock : Clock
+  +perbaruiKolektibilitas() : void
+  +periksaLaporan(id : String, l : LaporanUsaha) : HasilValidasi
+  +daftarPeringatan() : List<Pelanggaran>
+}
+
+}
+
+package "repository" {
+interface Repository<T, ID> {
+  +simpan(entitas : T) : void
+  +cariById(id : ID) : Optional<T>
+  +semua() : List<T>
+}
+
+abstract class InMemoryRepository<T, ID> {
+  #data : Map<ID, T>
+  +simpan(entitas : T) : void
+  +cariById(id : ID) : Optional<T>
+  +semua() : List<T>
+  #{abstract} ambilId(entitas : T) : ID
+}
+
+interface PenggunaRepository {
+  +cariByUsername(username : String) : Optional<Pengguna>
+}
+
+interface PengajuanRepository {
+  +cariByStatus(status : StatusPengajuan) : List<Pengajuan>
+  +cariByNasabah(n : Nasabah) : List<Pengajuan>
+}
+
+interface PembiayaanRepository {
+  +cariByNasabah(n : Nasabah) : List<Pembiayaan>
+  +cariAktif() : List<Pembiayaan>
+}
+
+}
+
+package "domain.pembiayaan" as stub_pembiayaan #F7F7F7 {
+class DanaSosial
+
+class PembiayaanFactory
+
+}
+
+package "domain.validasi" as stub_validasi #F7F7F7 {
+class KatalogAturan
+
+}
+
+Repository <|.. InMemoryRepository
+Repository <|-- PenggunaRepository
+Repository <|-- PengajuanRepository
+Repository <|-- PembiayaanRepository
+AuthService --> PenggunaRepository
+PengajuanService --> PengajuanRepository
+AnalisisService --> PengajuanRepository
+KeputusanService --> PengajuanRepository
+AkadService --> PengajuanRepository
+AkadService --> PembiayaanRepository
+AkadService --> PembiayaanFactory
+BagiHasilService --> PembiayaanRepository
+PembayaranService --> PembiayaanRepository
+PembayaranService --> DanaSosial
+NasabahService --> PenggunaRepository
+NasabahService --> KatalogAturan
+PengajuanService --> KatalogAturan
+AnalisisService --> KatalogAturan
+PemantauanService --> KatalogAturan
+PemantauanService --> PembiayaanRepository
+PengajuanService --> AuthService
+AnalisisService --> AuthService
+KeputusanService --> AuthService
+BagiHasilService --> AuthService
+@enduml
