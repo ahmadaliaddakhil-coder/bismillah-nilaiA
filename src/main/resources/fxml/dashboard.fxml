@@ -53,7 +53,12 @@
             <ValidationPanel fx:id="validationPanel"/>
 
             <VBox styleClass="card" spacing="10" VBox.vgrow="ALWAYS">
-                <Label text="Daftar Pengajuan &amp; Pembiayaan" styleClass="section-title"/>
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label text="Daftar Pengajuan &amp; Pembiayaan" styleClass="section-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button text="Pratinjau Panel Validasi (3 Keparahan)" styleClass="btn-secondary"
+                            onAction="#handlePratinjauValidasi"/>
+                </HBox>
                 <TableView fx:id="summaryTable" VBox.vgrow="ALWAYS">
                     <columns>
                         <TableColumn fx:id="colKode" text="Kode" prefWidth="120"/>

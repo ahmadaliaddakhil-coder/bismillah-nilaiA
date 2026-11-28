@@ -252,6 +252,11 @@ public class DashboardController implements LayarController {
     }
 
     @FXML
+    private void handlePratinjauValidasi() {
+        validationPanel.tampilkanContohTigaKeparahan();
+    }
+
+    @FXML
     private void handleLogout() {
         try {
             services.authService().logout();
