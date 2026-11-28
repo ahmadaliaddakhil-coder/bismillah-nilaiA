@@ -1,0 +1,292 @@
+/* ==========================================================================
+   SyirkahFund — Stylesheet Terpusat
+   Desain Perbankan Syariah: tenang, terstruktur, kontras tinggi, bebas dekorasi berlebih.
+   ========================================================================== */
+
+.root {
+    -fx-font-family: "Segoe UI", "Inter", "Arial", sans-serif;
+    -fx-font-size: 13px;
+    -fx-background-color: #F5F7F6;
+    -fx-text-fill: #1A2421;
+}
+
+/* ---------- Tipografi & Hierarki ---------- */
+.brand-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0F4C3A;
+}
+
+.page-title {
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1A2421;
+}
+
+.section-title {
+    -fx-font-size: 14.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0F4C3A;
+}
+
+.subtitle {
+    -fx-font-size: 12.5px;
+    -fx-text-fill: #52605C;
+}
+
+.form-label {
+    -fx-font-size: 12.5px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2E3B37;
+}
+
+.helper-text {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: #64736E;
+}
+
+.money-value {
+    -fx-font-family: "Consolas", "Segoe UI", monospace;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1A2421;
+    -fx-alignment: CENTER_RIGHT;
+}
+
+/* ---------- Struktur Layout & Kartu ---------- */
+.app-topbar {
+    -fx-background-color: #0F4C3A;
+    -fx-padding: 12 20 12 20;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.app-topbar .label {
+    -fx-text-fill: #FFFFFF;
+}
+
+.app-sidebar {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: transparent #DCE3E0 transparent transparent;
+    -fx-border-width: 0 1 0 0;
+    -fx-padding: 16 12 16 12;
+    -fx-pref-width: 224;
+}
+
+.card {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #DCE3E0;
+    -fx-border-width: 1;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 20;
+}
+
+.card-compact {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #DCE3E0;
+    -fx-border-width: 1;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 14;
+}
+
+.divider {
+    -fx-background-color: #E3E9E6;
+    -fx-pref-height: 1;
+}
+
+/* ---------- Input & Kontrol Form ---------- */
+.text-field,
+.password-field,
+.text-area,
+.combo-box,
+.date-picker {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #C4D0CC;
+    -fx-border-width: 1;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-padding: 6 10 6 10;
+    -fx-text-fill: #1A2421;
+}
+
+.text-field:focused,
+.password-field:focused,
+.text-area:focused,
+.combo-box:focused,
+.date-picker:focused {
+    -fx-border-color: #0F4C3A;
+    -fx-border-width: 1.5;
+}
+
+.field-error {
+    -fx-border-color: #B42318;
+    -fx-border-width: 1.5;
+    -fx-background-color: #FFF8F7;
+}
+
+.field-warning {
+    -fx-border-color: #B54708;
+    -fx-border-width: 1.5;
+    -fx-background-color: #FFFCF5;
+}
+
+/* ---------- Tombol ---------- */
+.btn-primary {
+    -fx-background-color: #0F4C3A;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16 8 16;
+    -fx-background-radius: 4;
+    -fx-cursor: hand;
+}
+
+.btn-primary:hover {
+    -fx-background-color: #0B3A2C;
+}
+
+.btn-secondary {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #0F4C3A;
+    -fx-border-color: #0F4C3A;
+    -fx-border-width: 1;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-font-weight: bold;
+    -fx-padding: 7 15 7 15;
+    -fx-cursor: hand;
+}
+
+.btn-secondary:hover {
+    -fx-background-color: #EFF5F2;
+}
+
+.btn-danger {
+    -fx-background-color: #B42318;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-padding: 8 16 8 16;
+    -fx-background-radius: 4;
+    -fx-cursor: hand;
+}
+
+.btn-danger:hover {
+    -fx-background-color: #912018;
+}
+
+.nav-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #2E3B37;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 9 12 9 12;
+    -fx-background-radius: 4;
+    -fx-cursor: hand;
+    -fx-max-width: Infinity;
+}
+
+.nav-button:hover {
+    -fx-background-color: #EFF5F2;
+    -fx-text-fill: #0F4C3A;
+}
+
+.nav-button-active {
+    -fx-background-color: #E3EFE9;
+    -fx-text-fill: #0F4C3A;
+    -fx-font-weight: bold;
+    -fx-border-color: transparent transparent transparent #0F4C3A;
+    -fx-border-width: 0 0 0 3;
+}
+
+/* ---------- Badge Status ---------- */
+.badge {
+    -fx-padding: 3 8 3 8;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+.badge-success {
+    -fx-background-color: #E6F4EE;
+    -fx-text-fill: #0F5132;
+    -fx-border-color: #A3D9BE;
+}
+
+.badge-warning {
+    -fx-background-color: #FEF5E7;
+    -fx-text-fill: #8A5300;
+    -fx-border-color: #F5D08A;
+}
+
+.badge-error {
+    -fx-background-color: #FCECEB;
+    -fx-text-fill: #842029;
+    -fx-border-color: #F1AEB5;
+}
+
+.badge-info {
+    -fx-background-color: #EBF3FA;
+    -fx-text-fill: #084298;
+    -fx-border-color: #B6D4FE;
+}
+
+.badge-neutral {
+    -fx-background-color: #EEF1F0;
+    -fx-text-fill: #414E4A;
+    -fx-border-color: #CFD8D4;
+}
+
+/* ---------- Panel Validasi UI ---------- */
+.validation-panel {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #DCE3E0;
+    -fx-border-width: 1;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 12 14 12 14;
+    -fx-spacing: 8;
+}
+
+.validation-item-error {
+    -fx-background-color: #FCECEB;
+    -fx-border-color: #F1AEB5;
+    -fx-border-width: 0 0 0 3;
+    -fx-padding: 8 10 8 10;
+    -fx-background-radius: 3;
+}
+
+.validation-item-warning {
+    -fx-background-color: #FEF5E7;
+    -fx-border-color: #F5D08A;
+    -fx-border-width: 0 0 0 3;
+    -fx-padding: 8 10 8 10;
+    -fx-background-radius: 3;
+}
+
+.validation-item-eskalasi {
+    -fx-background-color: #EBF3FA;
+    -fx-border-color: #9EC5FE;
+    -fx-border-width: 0 0 0 3;
+    -fx-padding: 8 10 8 10;
+    -fx-background-radius: 3;
+}
+
+/* ---------- Tabel Data Finansial ---------- */
+.table-view {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #DCE3E0;
+    -fx-border-radius: 4;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #EFF3F1;
+}
+
+.table-view .column-header .label {
+    -fx-font-weight: bold;
+    -fx-text-fill: #2E3B37;
+    -fx-font-size: 12px;
+}
+
+.table-column-right {
+    -fx-alignment: CENTER_RIGHT;
+}
