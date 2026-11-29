@@ -3,12 +3,12 @@ package id.syirkahfund.domain.nasabah;
 import id.syirkahfund.domain.common.Money;
 
 import java.time.LocalDate;
+import java.time.Period;
 import java.util.Objects;
 import java.util.UUID;
 
 /**
  * Usaha milik nasabah yang dibiayai, beserta kinerja keuangan rata-rata per bulan.
- * Dikerjakan di TOLERAN-25.
  */
 public class Usaha {
 
@@ -48,20 +48,31 @@ public class Usaha {
 
     /** Pendapatan − HPP − biaya operasional (rata-rata per bulan). */
     public Money labaBersihRataRata() {
-        throw new UnsupportedOperationException("TODO TOLERAN-25");
+        return pendapatanRataRata.kurang(hppRataRata).kurang(biayaOperasionalRataRata);
     }
 
+    /** Lama usaha dalam bulan penuh sejak tanggal mulai (Period.between); negatif jika mulai di masa depan. */
     public int lamaUsahaBulan(LocalDate per) {
-        throw new UnsupportedOperationException("TODO TOLERAN-25");
+        return (int) Period.between(tanggalMulai, per).toTotalMonths();
     }
 
+    /**
+     * Sisa masa sewa dalam bulan penuh (VR-28). Untuk tempat bukan SEWA → {@link Integer#MAX_VALUE};
+     * SEWA tanpa tanggal akhir → 0 (VR-13 yang melaporkannya).
+     */
     public int sisaSewaBulan(LocalDate per) {
-        throw new UnsupportedOperationException("TODO TOLERAN-25");
+        if (statusTempat != StatusTempatUsaha.SEWA) {
+            return Integer.MAX_VALUE;
+        }
+        if (tanggalAkhirSewa == null) {
+            return 0;
+        }
+        return (int) Period.between(per, tanggalAkhirSewa).toTotalMonths();
     }
 
     /** Syarat syariah: hanya usaha halal yang boleh dibiayai (VR-32). */
     public boolean isHalal() {
-        throw new UnsupportedOperationException("TODO TOLERAN-25");
+        return kategori.isHalal();
     }
 
     public String getId() {
