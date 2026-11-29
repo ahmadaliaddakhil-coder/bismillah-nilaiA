@@ -5,6 +5,7 @@ import id.syirkahfund.domain.pengguna.Pengguna;
 import id.syirkahfund.domain.pengguna.Peran;
 import id.syirkahfund.ui.SesiSementara.BarisRingkasanPembiayaan;
 import id.syirkahfund.ui.komponen.ValidationPanel;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -13,16 +14,26 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
 
 /**
- * Dashboard utama berbasis peran (Nasabah, Account Officer, Komite, Admin).
+ * Dashboard utama berbasis peran (Nasabah, Account Officer, Komite, Admin) dengan tata letak Bento Grid.
  * Controller tipis: mengambil data dari service (atau fallback {@link SesiSementara} bila service masih TODO)
- * dan merender ke tabel serta {@link ValidationPanel}.
+ * dan merender ke komponen UI tanpa logika bisnis.
  */
 public class DashboardController implements LayarController {
+
+    private static final List<String> TAHAP_ALUR = List.of(
+            "1. Pengajuan",
+            "2. Verifikasi AO",
+            "3. Keputusan Komite",
+            "4. Akad & Pencairan",
+            "5. Aktif & Bagi Hasil"
+    );
 
     @FXML
     private Label userNameLabel;
@@ -37,10 +48,37 @@ public class DashboardController implements LayarController {
     private Label pageSubtitleLabel;
 
     @FXML
+    private Button primaryActionButton;
+
+    @FXML
+    private HBox stepperBox;
+
+    @FXML
     private VBox navContainer;
 
     @FXML
     private ValidationPanel validationPanel;
+
+    @FXML
+    private Label card1AkadBadge;
+
+    @FXML
+    private Label card1ValueLabel;
+
+    @FXML
+    private Label card1MetaLabel;
+
+    @FXML
+    private Label card2ValueLabel;
+
+    @FXML
+    private Label card2MetaLabel;
+
+    @FXML
+    private Label card3ValueLabel;
+
+    @FXML
+    private Label card3MetaLabel;
 
     @FXML
     private TableView<BarisRingkasanPembiayaan> summaryTable;
@@ -67,7 +105,22 @@ public class DashboardController implements LayarController {
     private Label detailTitleLabel;
 
     @FXML
-    private Label detailInfoLabel;
+    private Label detailStatusBadge;
+
+    @FXML
+    private Label detailKodeLabel;
+
+    @FXML
+    private Label detailAkadLabel;
+
+    @FXML
+    private Label detailPlafonLabel;
+
+    @FXML
+    private Label detailTenorLabel;
+
+    @FXML
+    private Label detailCatatanLabel;
 
     private SceneManager sceneManager;
     private AppServices services;
@@ -99,8 +152,14 @@ public class DashboardController implements LayarController {
             }
         });
 
+        summaryTable.setFixedCellSize(48);
+        summaryTable.prefHeightProperty().bind(
+                Bindings.size(summaryTable.getItems()).multiply(48).add(42)
+        );
+        summaryTable.minHeightProperty().bind(summaryTable.prefHeightProperty());
+
         summaryTable.getSelectionModel().selectedItemProperty().addListener((obs, lama, baru) -> {
-            tampilkanDetailBaris(baru);
+            renderBarisTerpilih(baru);
         });
     }
 
@@ -137,18 +196,22 @@ public class DashboardController implements LayarController {
             case NASABAH -> {
                 pageTitleLabel.setText("Beranda Nasabah");
                 pageSubtitleLabel.setText("Pantau status pengajuan modal usaha dan jadwal setoran bagi hasil Anda.");
+                primaryActionButton.setText("+ Ajukan Pembiayaan Baru");
             }
             case ACCOUNT_OFFICER -> {
                 pageTitleLabel.setText("Antrean Kerja Account Officer");
                 pageSubtitleLabel.setText("Verifikasi kelengkapan usaha dan lakukan analisis kelayakan 5C sebelum diteruskan ke komite.");
+                primaryActionButton.setText("Buka Verifikasi & Analisis");
             }
             case KOMITE -> {
                 pageTitleLabel.setText("Antrean Keputusan Komite");
                 pageSubtitleLabel.setText("Tinjau hasil analisis AO, justifikasi warning, dan putuskan persetujuan sesuai matriks wewenang.");
+                primaryActionButton.setText("Tinjau Keputusan Komite");
             }
             case ADMIN -> {
                 pageTitleLabel.setText("Operasional & Pencairan Admin");
                 pageSubtitleLabel.setText("Kelola penandatanganan akad, pencairan pembiayaan aktif, dan pemantauan kolektibilitas.");
+                primaryActionButton.setText("Proses Akad & Pencairan");
             }
         }
     }
@@ -156,34 +219,33 @@ public class DashboardController implements LayarController {
     private void bangunMenuPerPeran(Peran peran) {
         navContainer.getChildren().clear();
 
-        Button btnBeranda = buatTombolNav("Beranda", true, () -> {
+        navContainer.getChildren().add(buatTombolNav("Beranda", true, () -> {
             validationPanel.bersihkan();
             muatDataDashboard();
-        });
-        navContainer.getChildren().add(btnBeranda);
+        }));
 
         switch (peran) {
             case NASABAH -> {
                 navContainer.getChildren().add(buatTombolNav("Profil & Usaha (Form 1-2)", false,
                         () -> tampilkanInfoForm("TOLERAN-42", "Form Profil Nasabah & Data Usaha akan dibuka pada tahap TOLERAN-42.")));
-                navContainer.getChildren().add(buatTombolNav("Ajukan Pembiayaan (Form 3)", false,
-                        () -> tampilkanInfoForm("TOLERAN-42", "Form Pengajuan Pembiayaan (Mudharabah/Musyarakah) akan dibuka pada tahap TOLERAN-42.")));
-                navContainer.getChildren().add(buatTombolNav("Laporan & Setoran (Form 8-9)", false,
-                        () -> tampilkanInfoForm("TOLERAN-45", "Form Laporan Usaha Bulanan & Setoran akan dibuka pada tahap TOLERAN-45.")));
+                navContainer.getChildren().add(buatTombolNav("Ajukan Pembiayaan (Form 3-4)", false,
+                        () -> tampilkanInfoForm("TOLERAN-43", "Form Pengajuan Pembiayaan (Mudharabah/Musyarakah) & Jaminan akan dibuka pada tahap TOLERAN-43.")));
+                navContainer.getChildren().add(buatTombolNav("Laporan & Setoran (Form 7-8)", false,
+                        () -> tampilkanInfoForm("TOLERAN-46", "Form Laporan Usaha Bulanan & Setoran akan dibuka pada tahap TOLERAN-46.")));
             }
             case ACCOUNT_OFFICER -> {
-                navContainer.getChildren().add(buatTombolNav("Verifikasi & Analisis (Form 4-5)", false,
-                        () -> tampilkanInfoForm("TOLERAN-43", "Form Verifikasi & Analisis AO beserta justifikasi warning akan dibuka pada tahap TOLERAN-43.")));
+                navContainer.getChildren().add(buatTombolNav("Verifikasi & Analisis (Form 5)", false,
+                        () -> tampilkanInfoForm("TOLERAN-44", "Form Verifikasi & Analisis AO beserta justifikasi warning akan dibuka pada tahap TOLERAN-44.")));
                 navContainer.getChildren().add(buatTombolNav("Input Laporan / Setoran", false,
-                        () -> tampilkanInfoForm("TOLERAN-45", "Form input laporan & setoran atas nama nasabah akan dibuka pada tahap TOLERAN-45.")));
+                        () -> tampilkanInfoForm("TOLERAN-46", "Form input laporan & setoran atas nama nasabah akan dibuka pada tahap TOLERAN-46.")));
             }
             case KOMITE -> navContainer.getChildren().add(buatTombolNav("Keputusan Komite (Form 6)", false,
-                    () -> tampilkanInfoForm("TOLERAN-44", "Form Keputusan Komite & Matriks Wewenang akan dibuka pada tahap TOLERAN-44.")));
+                    () -> tampilkanInfoForm("TOLERAN-45", "Form Keputusan Komite & Matriks Wewenang akan dibuka pada tahap TOLERAN-45.")));
             case ADMIN -> {
-                navContainer.getChildren().add(buatTombolNav("Akad & Pencairan (Form 7)", false,
-                        () -> tampilkanInfoForm("TOLERAN-44", "Form Pembuatan Akad, Tanda Tangan & Pencairan akan dibuka pada tahap TOLERAN-44.")));
-                navContainer.getChildren().add(buatTombolNav("Pemantauan Kolektibilitas", false,
-                        () -> tampilkanInfoForm("TOLERAN-45", "Layar Pemantauan Pembiayaan & Peringatan L6 akan dibuka pada tahap TOLERAN-45.")));
+                navContainer.getChildren().add(buatTombolNav("Akad & Pencairan", false,
+                        () -> tampilkanInfoForm("TOLERAN-48", "Modul Pembuatan Akad, Tanda Tangan & Pencairan akan diintegrasikan pada tahap TOLERAN-48.")));
+                navContainer.getChildren().add(buatTombolNav("Catatan Kerugian (Form 9)", false,
+                        () -> tampilkanInfoForm("TOLERAN-51", "Form Catatan Kerugian & Keputusan Kelalaian akan dibuka pada tahap TOLERAN-51.")));
             }
         }
     }
@@ -215,7 +277,7 @@ public class DashboardController implements LayarController {
         if (!baris.isEmpty()) {
             summaryTable.getSelectionModel().selectFirst();
         } else {
-            tampilkanDetailBaris(null);
+            renderBarisTerpilih(null);
         }
     }
 
@@ -231,24 +293,110 @@ public class DashboardController implements LayarController {
                         p.getPlafonDiminta().format(),
                         p.getTenorBulan() + " bln",
                         p.getStatus().name(),
-                        "Tujuan: " + p.getTujuan().name()
+                        "Tujuan: " + p.getTujuan().name(),
+                        p.getModalNasabah().format(),
+                        "Modal nasabah sesuai akad " + p.getJenisAkad().name(),
+                        p.getStatus().name(),
+                        "Tenor " + p.getTenorBulan() + " bulan",
+                        "Pengajuan " + p.getJenisAkad().name() + " untuk " + p.getUsaha().getNama()
                 ))
                 .toList();
     }
 
-    private void tampilkanDetailBaris(BarisRingkasanPembiayaan baris) {
+    private void renderBarisTerpilih(BarisRingkasanPembiayaan baris) {
         if (baris == null) {
+            renderStepper(-1);
+            card1AkadBadge.setText("-");
+            card1ValueLabel.setText("Rp0");
+            card1MetaLabel.setText("Belum ada pengajuan atau pembiayaan terpilih.");
+            card2ValueLabel.setText("Rp0");
+            card2MetaLabel.setText("-");
+            card3ValueLabel.setText("-");
+            card3MetaLabel.setText("-");
+
             detailTitleLabel.setText("Belum ada item dipilih");
-            detailInfoLabel.setText("Pilih salah satu baris pada tabel di atas untuk melihat ringkasan data.");
+            detailStatusBadge.setText("-");
+            detailStatusBadge.getStyleClass().setAll("badge", "badge-neutral");
+            detailKodeLabel.setText("-");
+            detailAkadLabel.setText("-");
+            detailPlafonLabel.setText("-");
+            detailTenorLabel.setText("-");
+            detailCatatanLabel.setText("Pilih salah satu baris pada tabel di atas untuk melihat rincian.");
             return;
         }
-        detailTitleLabel.setText(baris.kode() + " • " + baris.namaNasabahUsaha());
-        detailInfoLabel.setText(String.format("Akad: %s  |  Plafon: %s  |  Tenor: %s  |  Status: %s%nCatatan: %s",
-                baris.jenisAkad(), baris.plafonFormatted(), baris.tenor(), baris.status(), baris.catatan()));
+
+        renderStepper(tahapDariStatus(baris.status()));
+
+        card1AkadBadge.setText(baris.jenisAkad());
+        card1ValueLabel.setText(baris.plafonFormatted());
+        card1MetaLabel.setText(baris.infoNisbah());
+
+        card2ValueLabel.setText(baris.porsiModalAtauSisaPokok());
+        card2MetaLabel.setText(baris.rincianModal());
+
+        card3ValueLabel.setText(baris.infoBagiHasilAtauJatuhTempo());
+        card3MetaLabel.setText(baris.jadwalLaporan());
+
+        detailTitleLabel.setText(baris.namaNasabahUsaha());
+        detailStatusBadge.setText(baris.status());
+        detailStatusBadge.getStyleClass().setAll("badge", kelasBadgeStatus(baris.status()));
+        detailKodeLabel.setText(baris.kode());
+        detailAkadLabel.setText(baris.jenisAkad());
+        detailPlafonLabel.setText(baris.plafonFormatted());
+        detailTenorLabel.setText(baris.tenor());
+        detailCatatanLabel.setText(baris.catatan());
+    }
+
+    private void renderStepper(int tahapAktif) {
+        stepperBox.getChildren().clear();
+        for (int i = 0; i < TAHAP_ALUR.size(); i++) {
+            HBox pill = new HBox();
+            HBox.setHgrow(pill, Priority.ALWAYS);
+            pill.setMaxWidth(Double.MAX_VALUE);
+
+            Label lbl = new Label(TAHAP_ALUR.get(i));
+            if (tahapAktif >= 0 && i < tahapAktif) {
+                pill.getStyleClass().add("step-item-done");
+                lbl.getStyleClass().add("step-text-done");
+            } else if (i == tahapAktif) {
+                pill.getStyleClass().add("step-item-active");
+                lbl.getStyleClass().add("step-text-active");
+            } else {
+                pill.getStyleClass().add("step-item");
+                lbl.getStyleClass().add("step-text-pending");
+            }
+            pill.getChildren().add(lbl);
+            stepperBox.getChildren().add(pill);
+        }
+    }
+
+    private static int tahapDariStatus(String status) {
+        return switch (status) {
+            case "DRAFT", "DIAJUKAN" -> 0;
+            case "DIVERIFIKASI", "DIANALISIS" -> 1;
+            case "DISETUJUI" -> 2;
+            case "AKAD_DITANDATANGANI" -> 3;
+            case "AKTIF", "BERMASALAH", "LUNAS", "MACET" -> 4;
+            default -> 0;
+        };
     }
 
     private void tampilkanInfoForm(String kodeIssue, String pesan) {
         validationPanel.tampilkanInfo("Navigasi Modul • " + kodeIssue, pesan);
+    }
+
+    @FXML
+    private void handlePrimaryAction() {
+        switch (penggunaAktif.getPeran()) {
+            case NASABAH -> tampilkanInfoForm("TOLERAN-42 / TOLERAN-43",
+                    "Alur pengajuan baru (Form 1–4) akan dibuka langsung dari tombol ini pada tahap TOLERAN-42 & TOLERAN-43.");
+            case ACCOUNT_OFFICER -> tampilkanInfoForm("TOLERAN-44",
+                    "Form Verifikasi & Analisis AO (Form 5) beserta justifikasi warning akan dibuka pada tahap TOLERAN-44.");
+            case KOMITE -> tampilkanInfoForm("TOLERAN-45",
+                    "Form Keputusan Komite & Matriks Wewenang (Form 6) akan dibuka pada tahap TOLERAN-45.");
+            case ADMIN -> tampilkanInfoForm("TOLERAN-48",
+                    "Modul Akad & Pencairan Pembiayaan akan diintegrasikan pada tahap TOLERAN-48.");
+        }
     }
 
     @FXML
@@ -281,6 +429,7 @@ public class DashboardController implements LayarController {
             case "DISETUJUI", "AKAD_DITANDATANGANI", "AKTIF", "LUNAS" -> "badge-success";
             case "DIAJUKAN", "DIVERIFIKASI", "DIANALISIS", "BERMASALAH" -> "badge-warning";
             case "DITOLAK", "DIBATALKAN", "MACET" -> "badge-error";
+            case "DRAFT" -> "badge-info";
             default -> "badge-neutral";
         };
     }
