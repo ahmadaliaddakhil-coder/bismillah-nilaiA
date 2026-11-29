@@ -6,7 +6,6 @@ import java.util.Objects;
 
 /**
  * Hasil pembagian kerugian: mudharabah ditanggung bank kecuali nasabah lalai; musyarakah sesuai porsi modal.
- * Dikerjakan di TOLERAN-21.
  */
 public class PembagianKerugian {
 
@@ -20,6 +19,10 @@ public class PembagianKerugian {
         this.tanggunganBank = Objects.requireNonNull(tanggunganBank, "tanggunganBank");
         this.tanggunganNasabah = Objects.requireNonNull(tanggunganNasabah, "tanggunganNasabah");
         this.nasabahLalai = nasabahLalai;
+        if (!tanggunganBank.tambah(tanggunganNasabah).equals(totalRugi)) {
+            throw new IllegalArgumentException("Tanggungan bank " + tanggunganBank.format() + " + nasabah "
+                    + tanggunganNasabah.format() + " harus sama dengan total rugi " + totalRugi.format() + ".");
+        }
     }
 
     public Money getTotalRugi() {

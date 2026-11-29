@@ -9,7 +9,6 @@ import java.util.UUID;
 
 /**
  * Setoran bulanan nasabah: pokok + bagi hasil bank (+ ta'zir yang masuk Dana Sosial, VR-37).
- * Dikerjakan di TOLERAN-21.
  */
 public class Setoran {
 
@@ -30,10 +29,14 @@ public class Setoran {
         this.bagiHasil = Objects.requireNonNull(bagiHasil, "bagiHasil");
         this.tazir = Objects.requireNonNull(tazir, "tazir");
         this.nomorReferensi = nomorReferensi;
+        if (pokok.isNegatif() || bagiHasil.isNegatif() || tazir.isNegatif()) {
+            throw new IllegalArgumentException("Komponen setoran tidak boleh negatif.");
+        }
     }
 
+    /** pokok + bagi hasil + ta'zir. */
     public Money total() {
-        throw new UnsupportedOperationException("TODO TOLERAN-21");
+        return pokok.tambah(bagiHasil).tambah(tazir);
     }
 
     public String getId() {

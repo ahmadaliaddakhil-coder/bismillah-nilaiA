@@ -10,7 +10,6 @@ import java.util.Objects;
 
 /**
  * Keputusan satu anggota komite atas pengajuan; pemutus bertipe AnggotaKomite (maker-checker, VR-40).
- * Dikerjakan di TOLERAN-30.
  */
 public class KeputusanKomite {
 

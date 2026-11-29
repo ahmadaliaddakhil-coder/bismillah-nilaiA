@@ -4,8 +4,8 @@ import id.syirkahfund.domain.common.Money;
 import id.syirkahfund.domain.pembiayaan.LaporanUsaha;
 
 /**
- * Strategi penentuan dasar bagi hasil dari realisasi laporan usaha (bukan proyeksi, bukan bunga).
- * Dikerjakan di TOLERAN-19.
+ * Strategi (Strategy pattern) penentuan dasar bagi hasil dari realisasi laporan usaha (bukan proyeksi, bukan
+ * bunga). Kelas Pembiayaan memakai strategi ini tanpa perlu tahu metode mana yang dipilih.
  */
 public interface MetodeBagiHasil {
 

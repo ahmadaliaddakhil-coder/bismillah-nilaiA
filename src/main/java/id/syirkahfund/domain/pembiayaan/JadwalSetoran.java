@@ -7,7 +7,6 @@ import java.util.Objects;
 
 /**
  * Satu baris jadwal setoran pokok bulanan.
- * Dikerjakan di TOLERAN-21.
  */
 public class JadwalSetoran {
 
@@ -37,5 +36,10 @@ public class JadwalSetoran {
 
     public boolean isLunas() {
         return lunas;
+    }
+
+    /** Dipanggil Pembiayaan saat akumulasi setoran pokok menutup baris ini. */
+    void tandaiLunas() {
+        this.lunas = true;
     }
 }

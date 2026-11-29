@@ -6,7 +6,6 @@ import java.util.Objects;
 
 /**
  * Satu baris rincian penggunaan dana; jumlah seluruh rincian harus sama dengan plafon (VR-12).
- * Dikerjakan di TOLERAN-29.
  */
 public class RincianPenggunaanDana {
 

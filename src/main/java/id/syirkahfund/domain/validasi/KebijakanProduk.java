@@ -34,6 +34,15 @@ public final class KebijakanProduk {
 
     private static final Map<JenisAkad, KebijakanProduk> DAFTAR = new EnumMap<>(JenisAkad.class);
 
+    /** Laporan usaha bulanan paling lambat tanggal ini pada bulan berikutnya (VR-43). */
+    private static final int TANGGAL_BATAS_LAPORAN = 10;
+    /** Pendapatan turun lebih dari pecahan ini dibanding rata-rata → WARNING (VR-44). */
+    private static final BigDecimal BATAS_PENURUNAN_PENDAPATAN = new BigDecimal("0.5000");
+    /** Jumlah laporan terakhir yang dirata-rata untuk VR-44. */
+    private static final int BULAN_RATA_RATA_PENDAPATAN = 3;
+    /** Usaha baru boleh dimulai setelah nasabah berusia ini (VR-10). */
+    private static final int USIA_MINIMAL_MULAI_USAHA = 17;
+
     static {
         Rentang nisbahRs = new Rentang(pecahan("0.02"), pecahan("0.20"));
         Rentang nisbahPls = new Rentang(pecahan("0.20"), pecahan("0.60"));
@@ -103,6 +112,14 @@ public final class KebijakanProduk {
         this.rentangNisbahPls = rentangNisbahPls;
         this.batasWajibNpwp = batasWajibNpwp;
         this.masaBerlakuPenilaianBulan = masaBerlakuPenilaianBulan;
+    }
+
+    /**
+     * Parameter yang sama untuk semua akad (usia, lama usaha, masa penilaian jaminan, batas laporan); dipakai
+     * aturan yang objeknya belum terikat jenis akad (Nasabah, Usaha, Jaminan, Laporan).
+     */
+    public static KebijakanProduk umum() {
+        return untuk(JenisAkad.MUDHARABAH);
     }
 
     /** Kebijakan untuk jenis akad (angka dari tabel AGENTS.md bagian 8). */
@@ -201,5 +218,21 @@ public final class KebijakanProduk {
 
     public int getMasaBerlakuPenilaianBulan() {
         return masaBerlakuPenilaianBulan;
+    }
+
+    public int getTanggalBatasLaporan() {
+        return TANGGAL_BATAS_LAPORAN;
+    }
+
+    public BigDecimal getBatasPenurunanPendapatan() {
+        return BATAS_PENURUNAN_PENDAPATAN;
+    }
+
+    public int getBulanRataRataPendapatan() {
+        return BULAN_RATA_RATA_PENDAPATAN;
+    }
+
+    public int getUsiaMinimalMulaiUsaha() {
+        return USIA_MINIMAL_MULAI_USAHA;
     }
 }

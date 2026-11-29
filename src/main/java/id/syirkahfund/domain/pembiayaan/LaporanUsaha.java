@@ -9,7 +9,6 @@ import java.util.Objects;
 
 /**
  * Laporan realisasi usaha bulanan; dasar perhitungan bagi hasil (bukan proyeksi).
- * Dikerjakan di TOLERAN-21.
  */
 public class LaporanUsaha {
 
@@ -34,11 +33,11 @@ public class LaporanUsaha {
 
     /** pendapatan − HPP − biaya operasional (boleh negatif). */
     public Money laba() {
-        throw new UnsupportedOperationException("TODO TOLERAN-21");
+        return pendapatan.kurang(hpp).kurang(biayaOperasional);
     }
 
     public boolean isRugi() {
-        throw new UnsupportedOperationException("TODO TOLERAN-21");
+        return laba().isNegatif();
     }
 
     public YearMonth getPeriode() {

@@ -10,8 +10,16 @@ import id.syirkahfund.domain.nasabah.JenisJaminan;
 import id.syirkahfund.domain.nasabah.KategoriUsaha;
 import id.syirkahfund.domain.nasabah.StatusTempatUsaha;
 import id.syirkahfund.domain.nasabah.Usaha;
+import id.syirkahfund.domain.bagihasil.JenisMetodeBagiHasil;
+import id.syirkahfund.domain.common.Nisbah;
 import id.syirkahfund.domain.pembiayaan.JenisAkad;
+import id.syirkahfund.domain.pengajuan.Akad;
+import id.syirkahfund.domain.pengajuan.HasilAnalisis;
+import id.syirkahfund.domain.pengajuan.HasilKeputusan;
+import id.syirkahfund.domain.pengajuan.KeputusanKomite;
+import id.syirkahfund.domain.pengajuan.HasilVerifikasi;
 import id.syirkahfund.domain.pengajuan.Pengajuan;
+import id.syirkahfund.domain.pengajuan.Skor5C;
 import id.syirkahfund.domain.pengajuan.RincianPenggunaanDana;
 import id.syirkahfund.domain.pengajuan.TujuanPenggunaan;
 import id.syirkahfund.domain.pengguna.AccountOfficer;
@@ -22,6 +30,7 @@ import id.syirkahfund.domain.pengguna.JenisKelamin;
 import id.syirkahfund.domain.pengguna.Nasabah;
 import id.syirkahfund.domain.pengguna.Pengguna;
 import id.syirkahfund.domain.pengguna.StatusPerkawinan;
+import id.syirkahfund.domain.validasi.HasilValidasi;
 import id.syirkahfund.domain.validasi.KonteksValidasi;
 import id.syirkahfund.domain.validasi.MatriksWewenang;
 import id.syirkahfund.repository.inmemory.InMemoryPembiayaanRepository;
@@ -31,6 +40,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
 
 /** Data uji bersama: Clock tetap 27-11-2026 dan kasus "Dapur Bu Siti" (AGENTS.md bagian 10). */
 public final class DataUji {
@@ -89,7 +99,81 @@ public final class DataUji {
         return new Pengajuan(nasabah, usaha, JenisAkad.MUSYARAKAH, plafon, 24, tujuan,
                 List.of(new RincianPenggunaanDana("Peralatan dapur", plafon.kurang(renovasi)),
                         new RincianPenggunaanDana("Renovasi", renovasi)),
-                rp(20_000_000), "Tabungan pribadi", rp(45_000_000), List.of(jaminanSiti()));
+                rp(20_000_000), "Tabungan pribadi", rp(45_000_000), List.of(jaminanSiti()), JAM);
+    }
+
+    /** Skor 4/4/4/3/4 = 19. */
+    public static Skor5C skorSiti() {
+        return new Skor5C(4, 4, 4, 3, 4, Map.of("collateral", "BPKB mobil, coverage 90%"));
+    }
+
+    /** Laba terverifikasi 9,5 jt, plafon 60 jt, revenue sharing, nisbah bank 3%. */
+    public static HasilAnalisis analisisSiti(AccountOfficer ao) {
+        return new HasilAnalisis(ao, rp(9_500_000), skorSiti(), rp(60_000_000), Nisbah.bankPersen("3"),
+                JenisMetodeBagiHasil.REVENUE_SHARING);
+    }
+
+    public static HasilVerifikasi verifikasiLengkap(AccountOfficer ao) {
+        return new HasilVerifikasi(ao, HARI_INI, "Kunjungan ke warung: ramai, stok dan peralatan sesuai.", true);
+    }
+
+    /** Pengajuan Bu Siti yang sudah melewati verifikasi, analisis (tanpa pelanggaran), dan satu persetujuan. */
+    public static Pengajuan pengajuanDisetujui() {
+        Nasabah siti = siti();
+        AccountOfficer ao = ao();
+        Pengajuan p = pengajuanSiti(siti, usahaSiti());
+        p.ajukan(siti);
+        p.catatVerifikasi(verifikasiLengkap(ao));
+        HasilAnalisis a = analisisSiti(ao);
+        a.catatHasilValidasi(HasilValidasi.lulus());
+        p.catatAnalisis(a);
+        p.tambahKeputusan(new KeputusanKomite(komite("budi"), HARI_INI.atTime(10, 0), HasilKeputusan.SETUJU,
+                null, null, null, "Disetujui sesuai usulan AO."), MatriksWewenang.standar());
+        return p;
+    }
+
+    /** Akad sah (sudah ditandatangani kedua pihak pada HARI_INI) dengan parameter bebas. */
+    public static Akad akadSah(JenisAkad jenis, Money plafon, Money modalNasabah, Nisbah nisbah,
+                               JenisMetodeBagiHasil metode, int tenor) {
+        Akad akad = new Akad("AKD-UJI", pengajuanDisetujui(), jenis, plafon, modalNasabah, nisbah, metode, tenor);
+        akad.tandaTanganNasabah(HARI_INI);
+        akad.tandaTanganBank(HARI_INI);
+        return akad;
+    }
+
+    /** Pengajuan bebas parameter; rincian dana satu baris = plafon. */
+    public static Pengajuan pengajuan(Nasabah nasabah, Usaha usaha, JenisAkad akad, Money plafon, int tenor,
+                                      Money modalNasabah, TujuanPenggunaan tujuan, List<Jaminan> jaminan) {
+        return new Pengajuan(nasabah, usaha, akad, plafon, tenor, tujuan,
+                List.of(new RincianPenggunaanDana("Modal kerja", plafon)), modalNasabah,
+                modalNasabah.isNol() ? null : "Tabungan", rp(45_000_000), jaminan, JAM);
+    }
+
+    /** Membawa pengajuan ke DIVERIFIKASI lalu menyimpan analisis (tanpa kirim ke komite). */
+    public static Pengajuan denganAnalisis(Pengajuan p, HasilAnalisis a) {
+        p.ajukan(p.getNasabah());
+        p.catatVerifikasi(verifikasiLengkap(a.getAnalis()));
+        p.simpanAnalisis(a);
+        return p;
+    }
+
+    public static HasilAnalisis analisis(Money laba, Money plafon, String persenBank, JenisMetodeBagiHasil metode,
+                                         Skor5C skor) {
+        return new HasilAnalisis(ao(), laba, skor, plafon, Nisbah.bankPersen(persenBank), metode);
+    }
+
+    /** Usaha kuliner milik sendiri yang dimulai {@code bulan} bulan sebelum HARI_INI. */
+    public static Usaha usahaBerumur(int bulan) {
+        return new Usaha("Usaha Uji", KategoriUsaha.KULINER, BentukUsaha.PERORANGAN, null,
+                HARI_INI.minusMonths(bulan), StatusTempatUsaha.MILIK_SENDIRI, null, 1,
+                rp(45_000_000), rp(27_000_000), rp(8_000_000));
+    }
+
+    /** Nasabah dengan tanggal lahir dan status perkawinan tertentu (NIK tidak dicocokkan). */
+    public static Nasabah nasabahLahir(LocalDate lahir, StatusPerkawinan status) {
+        return new Nasabah("n" + lahir, hash("x"), new Nik("3273015403850002"), "Nasabah Uji", "Bandung", lahir,
+                JenisKelamin.PEREMPUAN, status, 0, "Alamat", "Alamat", new NomorTelepon("081234567890"), null,
+                "123456789012345");
     }
 
     public static AccountOfficer ao() {

@@ -18,11 +18,16 @@ abstract class Pembiayaan {
   #daftarBagiHasil : List<HasilBagi>
   #daftarSetoran : List<Setoran>
   #riwayat : List<RiwayatStatus<StatusPembiayaan>>
+  #daftarLaporan : List<LaporanUsaha>
+  #clock : Clock
   +hitungBagiHasil(laporan : LaporanUsaha) : HasilBagi  {final}
   +{abstract} tanggungKerugian(rugi : Money, nasabahLalai : boolean) : PembagianKerugian
   +{abstract} getJenisAkad() : JenisAkad
   +terimaSetoran(setoran : Setoran) : void
   +angsuranPokokBulanan() : Money
+  +jadwalBerikutnya() : Optional<JadwalSetoran>
+  +bagiHasilTerutang() : Money
+  +periodeLaporanTerakhir() : Optional<YearMonth>
   +tandaiBermasalah() : void
   +pulihkan() : void
   +hariTunggakan(per : LocalDate) : int
@@ -53,6 +58,7 @@ class PembiayaanMusyarakahMutanaqisah {
 note bottom of PembiayaanMusyarakahMutanaqisah : opsional (nice-to-have)
 
 class PembiayaanFactory {
+  -clock : Clock
   +buatDari(akad : Akad) : Pembiayaan
 }
 
