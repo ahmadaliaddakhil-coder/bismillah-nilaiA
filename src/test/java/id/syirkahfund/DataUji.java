@@ -141,6 +141,41 @@ public final class DataUji {
         return akad;
     }
 
+    /** Pengajuan bebas parameter; rincian dana satu baris = plafon. */
+    public static Pengajuan pengajuan(Nasabah nasabah, Usaha usaha, JenisAkad akad, Money plafon, int tenor,
+                                      Money modalNasabah, TujuanPenggunaan tujuan, List<Jaminan> jaminan) {
+        return new Pengajuan(nasabah, usaha, akad, plafon, tenor, tujuan,
+                List.of(new RincianPenggunaanDana("Modal kerja", plafon)), modalNasabah,
+                modalNasabah.isNol() ? null : "Tabungan", rp(45_000_000), jaminan, JAM);
+    }
+
+    /** Membawa pengajuan ke DIVERIFIKASI lalu menyimpan analisis (tanpa kirim ke komite). */
+    public static Pengajuan denganAnalisis(Pengajuan p, HasilAnalisis a) {
+        p.ajukan(p.getNasabah());
+        p.catatVerifikasi(verifikasiLengkap(a.getAnalis()));
+        p.simpanAnalisis(a);
+        return p;
+    }
+
+    public static HasilAnalisis analisis(Money laba, Money plafon, String persenBank, JenisMetodeBagiHasil metode,
+                                         Skor5C skor) {
+        return new HasilAnalisis(ao(), laba, skor, plafon, Nisbah.bankPersen(persenBank), metode);
+    }
+
+    /** Usaha kuliner milik sendiri yang dimulai {@code bulan} bulan sebelum HARI_INI. */
+    public static Usaha usahaBerumur(int bulan) {
+        return new Usaha("Usaha Uji", KategoriUsaha.KULINER, BentukUsaha.PERORANGAN, null,
+                HARI_INI.minusMonths(bulan), StatusTempatUsaha.MILIK_SENDIRI, null, 1,
+                rp(45_000_000), rp(27_000_000), rp(8_000_000));
+    }
+
+    /** Nasabah dengan tanggal lahir dan status perkawinan tertentu (NIK tidak dicocokkan). */
+    public static Nasabah nasabahLahir(LocalDate lahir, StatusPerkawinan status) {
+        return new Nasabah("n" + lahir, hash("x"), new Nik("3273015403850002"), "Nasabah Uji", "Bandung", lahir,
+                JenisKelamin.PEREMPUAN, status, 0, "Alamat", "Alamat", new NomorTelepon("081234567890"), null,
+                "123456789012345");
+    }
+
     public static AccountOfficer ao() {
         return new AccountOfficer("rina", hash("ao123"), "Rina Kusuma", "AO-001");
     }

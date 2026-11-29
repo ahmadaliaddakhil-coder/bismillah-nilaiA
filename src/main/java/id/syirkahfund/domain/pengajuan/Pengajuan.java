@@ -110,6 +110,19 @@ public class Pengajuan {
     }
 
     /**
+     * Menyimpan analisis AO yang masih dikerjakan (status tetap DIVERIFIKASI), supaya pipeline analisis dan
+     * justifikasi WARNING bekerja pada objek yang sama sebelum dikirim ke komite.
+     */
+    public void simpanAnalisis(HasilAnalisis hasil) {
+        Objects.requireNonNull(hasil, "hasil");
+        if (status != StatusPengajuan.DIVERIFIKASI) {
+            throw new TransisiStatusTidakSahException("Analisis hanya untuk pengajuan DIVERIFIKASI, bukan "
+                    + status + ".");
+        }
+        this.analisis = hasil;
+    }
+
+    /**
      * Mencatat analisis AO dan memindahkan ke DIANALISIS (antrean komite). Analisis harus sudah divalidasi
      * tanpa ERROR dan semua WARNING sudah dijustifikasi (VR-42).
      *

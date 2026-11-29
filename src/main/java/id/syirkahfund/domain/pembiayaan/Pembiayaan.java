@@ -47,6 +47,7 @@ public abstract class Pembiayaan {
     protected final List<JadwalSetoran> jadwal = new ArrayList<>();
     protected final List<HasilBagi> daftarBagiHasil = new ArrayList<>();
     protected final List<Setoran> daftarSetoran = new ArrayList<>();
+    protected final List<LaporanUsaha> daftarLaporan = new ArrayList<>();
     protected final List<RiwayatStatus<StatusPembiayaan>> riwayat = new ArrayList<>();
     protected final Clock clock;
     private boolean mampuMenunda;
@@ -92,6 +93,7 @@ public abstract class Pembiayaan {
         Money dasar = metode.hitungDasar(laporan);
         HasilBagi hasil = new HasilBagi(laporan.getPeriode(), dasar, nisbah.untukBank(dasar),
                 nisbah.untukNasabah(dasar), metode.getNama());
+        daftarLaporan.add(laporan);
         daftarBagiHasil.add(hasil);
         return hasil;
     }
@@ -253,6 +255,11 @@ public abstract class Pembiayaan {
 
     public List<Setoran> getDaftarSetoran() {
         return Collections.unmodifiableList(daftarSetoran);
+    }
+
+    /** Laporan usaha yang sudah diproses, urut sesuai pengiriman (dasar VR-14, VR-44). */
+    public List<LaporanUsaha> getDaftarLaporan() {
+        return Collections.unmodifiableList(daftarLaporan);
     }
 
     public List<RiwayatStatus<StatusPembiayaan>> getRiwayat() {
