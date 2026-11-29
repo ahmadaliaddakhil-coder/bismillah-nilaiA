@@ -5,13 +5,14 @@ import id.syirkahfund.domain.pembiayaan.LaporanUsaha;
 
 /**
  * Profit-loss sharing: dasar bagi hasil = laba (pendapatan − HPP − biaya operasional), minimal 0.
- * Dikerjakan di TOLERAN-19.
+ * Bulan rugi menghasilkan bagi hasil 0; kerugiannya diproses lewat {@code Pembiayaan.tanggungKerugian}.
  */
 public class ProfitLossSharing implements MetodeBagiHasil {
 
     @Override
     public Money hitungDasar(LaporanUsaha laporan) {
-        throw new UnsupportedOperationException("TODO TOLERAN-19");
+        Money laba = laporan.laba();
+        return laba.isNegatif() ? Money.NOL : laba;
     }
 
     @Override

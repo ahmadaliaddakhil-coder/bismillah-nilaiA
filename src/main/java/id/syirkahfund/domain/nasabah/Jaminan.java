@@ -1,15 +1,21 @@
 package id.syirkahfund.domain.nasabah;
 
 import id.syirkahfund.domain.common.Money;
+import id.syirkahfund.domain.common.TransisiStatusTidakSahException;
+import id.syirkahfund.domain.common.ValidasiGagalException;
 import id.syirkahfund.domain.pembiayaan.PembagianKerugian;
+import id.syirkahfund.domain.validasi.HasilValidasi;
+import id.syirkahfund.domain.validasi.LevelValidasi;
+import id.syirkahfund.domain.validasi.Pelanggaran;
+import id.syirkahfund.domain.validasi.TingkatKeparahan;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
 /**
  * Jaminan untuk mitigasi penyimpangan; hanya dieksekusi bila komite memutuskan nasabah lalai (VR-36).
- * Dikerjakan di TOLERAN-25.
  */
 public class Jaminan {
 
@@ -37,20 +43,45 @@ public class Jaminan {
 
     /** nilaiPasar × faktor likuidasi jenis jaminan. */
     public Money nilaiLikuidasi() {
-        throw new UnsupportedOperationException("TODO TOLERAN-25");
+        return nilaiPasar.kali(jenis.getFaktorLikuidasi());
     }
 
+    /** true jika tanggal penilaian lebih lama dari batasBulan sebelum {@code per} (VR-31). */
     public boolean isPenilaianKedaluwarsa(LocalDate per, int batasBulan) {
-        throw new UnsupportedOperationException("TODO TOLERAN-25");
+        return tanggalPenilaian.plusMonths(batasBulan).isBefore(per);
     }
 
+    /** Pengikatan dilepas (mis. pembiayaan lunas atau pengajuan batal/ditolak). */
     public void lepas() {
-        throw new UnsupportedOperationException("TODO TOLERAN-25");
+        pastikanDiikat("dilepas");
+        status = StatusJaminan.DILEPAS;
     }
 
-    /** Eksekusi jaminan; hanya sah jika alasan menyatakan nasabah lalai (VR-36). */
+    /**
+     * Eksekusi jaminan; hanya sah jika alasan menyatakan nasabah lalai (VR-36).
+     *
+     * @throws ValidasiGagalException berisi ERROR VR-36 jika komite tidak memutuskan nasabah lalai
+     */
     public void eksekusi(PembagianKerugian alasan) {
-        throw new UnsupportedOperationException("TODO TOLERAN-25");
+        Objects.requireNonNull(alasan, "alasan");
+        pastikanDiikat("dieksekusi");
+        if (!alasan.isNasabahLalai()) {
+            throw new ValidasiGagalException(new HasilValidasi(List.of(new Pelanggaran("VR-36",
+                    LevelValidasi.L4_SYARIAH, TingkatKeparahan.ERROR, "jaminan",
+                    "Jaminan " + nomorDokumen + " hanya boleh dieksekusi jika komite memutuskan nasabah lalai."))));
+        }
+        status = StatusJaminan.DIEKSEKUSI;
+    }
+
+    public boolean isDiikat() {
+        return status == StatusJaminan.DIIKAT;
+    }
+
+    private void pastikanDiikat(String aksi) {
+        if (status != StatusJaminan.DIIKAT) {
+            throw new TransisiStatusTidakSahException("Jaminan " + nomorDokumen + " berstatus " + status
+                    + " sehingga tidak bisa " + aksi + ".");
+        }
     }
 
     public String getId() {

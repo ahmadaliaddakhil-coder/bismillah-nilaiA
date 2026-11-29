@@ -31,6 +31,8 @@ class Nasabah {
   -npwp : String
   -daftarUsaha : List<Usaha>
   +tambahUsaha(usaha : Usaha) : void
+  +cariUsaha(idUsaha : String) : Optional<Usaha>
+  +perbaruiNpwp(npwp : String) : void
   +usiaPada(tanggal : LocalDate) : int
   +getPeran() : Peran
   +bolehMelakukan(aksi : Aksi) : boolean
@@ -199,7 +201,14 @@ class Pengajuan {
   -daftarKeputusan : List<KeputusanKomite>
   -hasilValidasiTerakhir : HasilValidasi
   -riwayat : List<RiwayatStatus<StatusPengajuan>>
+  -clock : Clock
+  -tanggalPengajuan : LocalDate
   +ajukan(oleh : Nasabah) : void
+  +simpanAnalisis(hasil : HasilAnalisis) : void
+  +tolakOtomatis(alasan : String) : void
+  +tingkatWewenang(matriks : MatriksWewenang) : TingkatWewenang
+  +keputusanFinal() : Optional<KeputusanKomite>
+  +totalRincianDana() : Money
   +kembalikanKeDraft(oleh : AccountOfficer, catatan : String) : void
   +catatVerifikasi(hasil : HasilVerifikasi) : void
   +catatAnalisis(hasil : HasilAnalisis) : void

@@ -89,6 +89,8 @@ class Nasabah {
   -npwp : String
   -daftarUsaha : List<Usaha>
   +tambahUsaha(usaha : Usaha) : void
+  +cariUsaha(idUsaha : String) : Optional<Usaha>
+  +perbaruiNpwp(npwp : String) : void
   +usiaPada(tanggal : LocalDate) : int
   +getPeran() : Peran
   +bolehMelakukan(aksi : Aksi) : boolean
@@ -257,7 +259,14 @@ class Pengajuan {
   -daftarKeputusan : List<KeputusanKomite>
   -hasilValidasiTerakhir : HasilValidasi
   -riwayat : List<RiwayatStatus<StatusPengajuan>>
+  -clock : Clock
+  -tanggalPengajuan : LocalDate
   +ajukan(oleh : Nasabah) : void
+  +simpanAnalisis(hasil : HasilAnalisis) : void
+  +tolakOtomatis(alasan : String) : void
+  +tingkatWewenang(matriks : MatriksWewenang) : TingkatWewenang
+  +keputusanFinal() : Optional<KeputusanKomite>
+  +totalRincianDana() : Money
   +kembalikanKeDraft(oleh : AccountOfficer, catatan : String) : void
   +catatVerifikasi(hasil : HasilVerifikasi) : void
   +catatAnalisis(hasil : HasilAnalisis) : void
@@ -399,11 +408,16 @@ abstract class Pembiayaan {
   #daftarBagiHasil : List<HasilBagi>
   #daftarSetoran : List<Setoran>
   #riwayat : List<RiwayatStatus<StatusPembiayaan>>
+  #daftarLaporan : List<LaporanUsaha>
+  #clock : Clock
   +hitungBagiHasil(laporan : LaporanUsaha) : HasilBagi  {final}
   +{abstract} tanggungKerugian(rugi : Money, nasabahLalai : boolean) : PembagianKerugian
   +{abstract} getJenisAkad() : JenisAkad
   +terimaSetoran(setoran : Setoran) : void
   +angsuranPokokBulanan() : Money
+  +jadwalBerikutnya() : Optional<JadwalSetoran>
+  +bagiHasilTerutang() : Money
+  +periodeLaporanTerakhir() : Optional<YearMonth>
   +tandaiBermasalah() : void
   +pulihkan() : void
   +hariTunggakan(per : LocalDate) : int
@@ -434,6 +448,7 @@ class PembiayaanMusyarakahMutanaqisah {
 note bottom of PembiayaanMusyarakahMutanaqisah : opsional (nice-to-have)
 
 class PembiayaanFactory {
+  -clock : Clock
   +buatDari(akad : Akad) : Pembiayaan
 }
 
@@ -586,39 +601,53 @@ class AuthService {
   -penggunaAktif : Pengguna
   +login(username : String, password : String) : Pengguna
   +logout() : void
+  +getPenggunaAktif() : Pengguna
   +wajibBoleh(aksi : Aksi) : void
+  +penggunaAktifSebagai(tipe : Class<T>) : T
 }
 
 class NasabahService {
   -penggunaRepo : PenggunaRepository
+  -auth : AuthService
   -katalog : KatalogAturan
+  -konteksFactory : KonteksFactory
   +simpanNasabah(n : Nasabah) : HasilValidasi
-  +simpanUsaha(n : Nasabah, u : Usaha) : HasilValidasi
+  +simpanUsaha(idNasabah : String, u : Usaha) : HasilValidasi
 }
 
 class PengajuanService {
   -pengajuanRepo : PengajuanRepository
   -auth : AuthService
-  +buatDraft(...) : Pengajuan
-  +ajukan(id : String) : HasilValidasi
-  +batalkan(id : String) : void
+  -katalog : KatalogAturan
+  -konteksFactory : KonteksFactory
+  -clock : Clock
+  +simpanDraft(form : FormPengajuan) : Pengajuan
+  +ajukan(idPengajuan : String) : HasilValidasi
+  +batalkan(idPengajuan : String) : void
   +milikSaya() : List<Pengajuan>
 }
 
 class AnalisisService {
   -pengajuanRepo : PengajuanRepository
   -auth : AuthService
-  +verifikasi(id : String, hasil : HasilVerifikasi) : void
-  +pratinjauAnalisis(id : String, hasil : HasilAnalisis) : HasilValidasi
+  -katalog : KatalogAturan
+  -konteksFactory : KonteksFactory
+  +antreanAo() : List<Pengajuan>
+  +verifikasi(id : String, h : HasilVerifikasi) : void
+  +kembalikanKeDraft(id : String, catatan : String) : void
+  +pratinjauAnalisis(id : String, h : HasilAnalisis) : HasilValidasi
   +beriJustifikasi(id : String, kodeAturan : String, teks : String) : void
-  +kirimKeKomite(id : String) : void
+  +kirimKeKomite(id : String) : HasilValidasi
 }
 
 class KeputusanService {
   -pengajuanRepo : PengajuanRepository
   -auth : AuthService
+  -katalog : KatalogAturan
+  -matriks : MatriksWewenang
+  -konteksFactory : KonteksFactory
   +antreanKomite() : List<Pengajuan>
-  +putuskan(id : String, k : KeputusanKomite) : void
+  +putuskan(id : String, k : KeputusanKomite) : HasilValidasi
   +persetujuanKurang(id : String) : TingkatWewenang
 }
 
@@ -626,33 +655,57 @@ class AkadService {
   -pengajuanRepo : PengajuanRepository
   -pembiayaanRepo : PembiayaanRepository
   -factory : PembiayaanFactory
+  -auth : AuthService
+  -katalog : KatalogAturan
+  -konteksFactory : KonteksFactory
+  -clock : Clock
+  -akadPerNomor : Map<String, Akad>
   +buatAkad(idPengajuan : String) : Akad
-  +tandaTangan(akad : Akad) : void
-  +cairkan(akad : Akad) : Pembiayaan
+  +tandaTangan(nomorAkad : String, oleh : Pengguna) : void
+  +cairkan(nomorAkad : String) : Pembiayaan
+  +akadUntuk(idPengajuan : String) : Optional<Akad>
+  +daftarAkad() : List<Akad>
 }
 
 class BagiHasilService {
   -pembiayaanRepo : PembiayaanRepository
   -auth : AuthService
-  +kirimLaporan(id : String, l : LaporanUsaha) : HasilBagi
-  +catatKerugian(id : String, rugi : Money, lalai : boolean) : PembagianKerugian
+  -katalog : KatalogAturan
+  -konteksFactory : KonteksFactory
+  +kirimLaporan(idPembiayaan : String, l : LaporanUsaha) : HasilBagi
+  +validasiLaporanTerakhir(idPembiayaan : String) : Optional<HasilValidasi>
+  +catatKerugian(idPembiayaan : String, rugi : Money, lalai : boolean) : PembagianKerugian
 }
 
 class PembayaranService {
   -pembiayaanRepo : PembiayaanRepository
+  -auth : AuthService
+  -katalog : KatalogAturan
+  -konteksFactory : KonteksFactory
   -danaSosial : DanaSosial
   -clock : Clock
-  +tagihanBerikutnya(id : String) : Money
-  +bayar(id : String, s : Setoran) : void
+  +tagihanBerikutnya(idPembiayaan : String) : Money
+  +bayar(idPembiayaan : String, s : Setoran) : void
+  +milikSaya() : List<Pembiayaan>
 }
 
 class PemantauanService {
   -pembiayaanRepo : PembiayaanRepository
   -katalog : KatalogAturan
+  -konteksFactory : KonteksFactory
   -clock : Clock
   +perbaruiKolektibilitas() : void
-  +periksaLaporan(id : String, l : LaporanUsaha) : HasilValidasi
+  +periksaLaporan(idPembiayaan : String, l : LaporanUsaha) : HasilValidasi
   +daftarPeringatan() : List<Pelanggaran>
+}
+
+class DataDemo {
+  -penggunaRepo : PenggunaRepository
+  -pengajuanRepo : PengajuanRepository
+  -pembiayaanRepo : PembiayaanRepository
+  -clock : Clock
+  +muat() : void
+  +{static} sitiSalahKetikTanggalLahir() : Nasabah
 }
 
 }
@@ -685,6 +738,8 @@ class HasilValidasi {
   +adaWarningTanpaJustifikasi() : boolean
   +adaEskalasi() : boolean
   +perLevel(level : LevelValidasi) : List<Pelanggaran>
+  +cari(kodeAturan : String) : Optional<Pelanggaran>
+  +{static} lulus() : HasilValidasi
   +gabung(lain : HasilValidasi) : HasilValidasi
 }
 
@@ -747,6 +802,8 @@ class KebijakanProduk {
   -batasWajibNpwp : Money
   -masaBerlakuPenilaianBulan : int
   +{static} untuk(jenis : JenisAkad) : KebijakanProduk
+  +{static} umum() : KebijakanProduk
+  +rentangNisbah(metode : JenisMetodeBagiHasil) : Rentang
 }
 
 class MatriksWewenang {
@@ -759,6 +816,7 @@ class TingkatWewenang {
   -plafonMaks : Money
   -jumlahAnggota : int
   -perluKepalaCabang : boolean
+  +persetujuanDibutuhkan() : int
   +terpenuhi(keputusan : List<KeputusanKomite>) : boolean
 }
 
@@ -767,47 +825,66 @@ class KatalogAturan {
   +untukUsaha() : PipelineValidasi<Usaha>
   +untukPengajuan() : PipelineValidasi<Pengajuan>
   +untukAnalisis() : PipelineValidasi<Pengajuan>
-  +untukLaporan() : PipelineValidasi<LaporanUsaha>
+  +untukKirimKomite() : PipelineValidasi<Pengajuan>
+  +untukKeputusan() : PipelineValidasi<Pengajuan>
+  +untukWewenang() : PipelineValidasi<Pengajuan>
+  +untukAkad() : PipelineValidasi<Pengajuan>
+  +untukLaporan() : PipelineValidasi<LaporanPembiayaan>
+  +untukKerugian() : PipelineValidasi<KasusKerugian>
+  +untukSetoran() : PipelineValidasi<SetoranPembiayaan>
+  +untukPemantauan() : PipelineValidasi<Pembiayaan>
 }
 
-class AturanFormatNik {
+class "AturanTerpetakan<T, U>" as AturanTerpetakan {
+  -aturan : AturanValidasi<U>
+  -pemetaan : Function<T, U>
+  +{static} dari(aturan, pemetaan) : AturanTerpetakan<T, U>
+}
+
+class "AturanPerElemen<T, U>" as AturanPerElemen {
+  -aturan : AturanValidasi<U>
+  -daftar : Function<T, List<U>>
+  +{static} dari(aturan, daftar) : AturanPerElemen<T, U>
+}
+
+class VR01FormatNik {
   +periksa(n : Nasabah, k : KonteksValidasi) : List<Pelanggaran>
 }
-note bottom of AturanFormatNik : VR-01, L1
+note bottom of VR01FormatNik : VR-01, L1
 
-class AturanNikCocokTanggalLahir {
+class VR09KonsistensiNik {
   +periksa(n : Nasabah, k : KonteksValidasi) : List<Pelanggaran>
 }
-note bottom of AturanNikCocokTanggalLahir : VR-09, L2
+note bottom of VR09KonsistensiNik : VR-09, L2
 
-class AturanLamaUsaha {
+class VR19LamaUsaha {
   +periksa(u : Usaha, k : KonteksValidasi) : List<Pelanggaran>
 }
-note bottom of AturanLamaUsaha : VR-19, L3
+note bottom of VR19LamaUsaha : VR-19, L3
 
-class AturanRasioAngsuran {
+class VR24RasioAngsuran {
   +periksa(p : Pengajuan, k : KonteksValidasi) : List<Pelanggaran>
 }
-note bottom of AturanRasioAngsuran : VR-24, L3
+note bottom of VR24RasioAngsuran : VR-24, L3
 
-class AturanCoverageJaminan {
+class VR25CoverageJaminan {
   +periksa(p : Pengajuan, k : KonteksValidasi) : List<Pelanggaran>
 }
-note bottom of AturanCoverageJaminan : VR-25, L3
+note bottom of VR25CoverageJaminan : VR-25, L3
 
-class AturanUsahaHalal {
+class VR32UsahaHalal {
   +periksa(p : Pengajuan, k : KonteksValidasi) : List<Pelanggaran>
 }
-note bottom of AturanUsahaHalal : VR-32, L4
+note bottom of VR32UsahaHalal : VR-32, L4
 
-class AturanNisbahDalamRentang {
+class VR35RentangNisbah {
   +periksa(p : Pengajuan, k : KonteksValidasi) : List<Pelanggaran>
 }
-note bottom of AturanNisbahDalamRentang : VR-35, L4
+note bottom of VR35RentangNisbah : VR-35, L4
 
-class AturanLainnya {
+class VRLainnya {
 }
-note bottom of AturanLainnya : 38 aturan lain, VR-02 s.d. VR-45
+note bottom of VRLainnya : 38 aturan lain, VR-02 s.d. VR-45
 
 }
 
@@ -869,14 +946,14 @@ MetodeBagiHasil <|.. RevenueSharing
 MetodeBagiHasil <|.. ProfitLossSharing
 JenisMetodeBagiHasil ..> MetodeBagiHasil : membuat
 AturanValidasi <|.. AturanDasar
-AturanDasar <|-- AturanFormatNik
-AturanDasar <|-- AturanNikCocokTanggalLahir
-AturanDasar <|-- AturanLamaUsaha
-AturanDasar <|-- AturanRasioAngsuran
-AturanDasar <|-- AturanCoverageJaminan
-AturanDasar <|-- AturanUsahaHalal
-AturanDasar <|-- AturanNisbahDalamRentang
-AturanDasar <|-- AturanLainnya
+AturanDasar <|-- VR01FormatNik
+AturanDasar <|-- VR09KonsistensiNik
+AturanDasar <|-- VR19LamaUsaha
+AturanDasar <|-- VR24RasioAngsuran
+AturanDasar <|-- VR25CoverageJaminan
+AturanDasar <|-- VR32UsahaHalal
+AturanDasar <|-- VR35RentangNisbah
+AturanDasar <|-- VRLainnya
 PipelineValidasi o-- "1..*" AturanValidasi
 PipelineValidasi ..> HasilValidasi : membuat
 HasilValidasi *-- "0..*" Pelanggaran
@@ -887,6 +964,9 @@ KonteksValidasi --> "1" KebijakanProduk
 KonteksValidasi --> "1" MatriksWewenang
 MatriksWewenang *-- "1..*" TingkatWewenang
 KatalogAturan ..> PipelineValidasi : membuat
+AturanTerpetakan ..|> AturanValidasi
+AturanPerElemen ..|> AturanValidasi
+KatalogAturan ..> AturanTerpetakan : memakai ulang aturan
 Repository <|.. InMemoryRepository
 Repository <|-- PenggunaRepository
 Repository <|-- PengajuanRepository
@@ -911,4 +991,6 @@ PengajuanService --> AuthService
 AnalisisService --> AuthService
 KeputusanService --> AuthService
 BagiHasilService --> AuthService
+DataDemo ..> PenggunaRepository : mengisi
+DataDemo ..> PembiayaanFactory : memakai
 @enduml

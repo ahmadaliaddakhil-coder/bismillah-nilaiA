@@ -6,12 +6,12 @@ import id.syirkahfund.repository.PembiayaanRepository;
 import id.syirkahfund.repository.PengajuanRepository;
 
 import java.time.Clock;
+import java.time.LocalDate;
 import java.util.Objects;
 
 /**
  * Satu-satunya tempat service membuat KonteksValidasi: tanggal dari Clock, pengguna aktif dari AuthService,
  * matriks wewenang, dan kedua repository. Dibuat sekali di Main lalu dioper ke service yang menjalankan validasi.
- * Dikerjakan di TOLERAN-39.
  */
 public class KonteksFactory {
 
@@ -35,6 +35,7 @@ public class KonteksFactory {
      * Untuk proses sistem tanpa login (PemantauanService), pengguna di konteks bernilai null.
      */
     public KonteksValidasi buat() {
-        throw new UnsupportedOperationException("TODO TOLERAN-39");
+        return new KonteksValidasi(LocalDate.now(clock), auth.getPenggunaAktif(), matriks, pengajuanRepo,
+                pembiayaanRepo);
     }
 }

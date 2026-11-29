@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import id.syirkahfund.ui.komponen.ValidationPanel?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<StackPane xmlns="http://javafx.com/javafx/21"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="id.syirkahfund.ui.LoginController">
+    <padding>
+        <Insets top="36" right="24" bottom="36" left="24"/>
+    </padding>
+
+    <VBox styleClass="bento-card" maxWidth="460" spacing="18">
+        <HBox spacing="12" alignment="CENTER_LEFT">
+            <Region prefWidth="6" prefHeight="40"
+                    style="-fx-background-color: #0D6E4E; -fx-background-radius: 3;"/>
+            <VBox spacing="3">
+                <Label text="SyirkahFund" styleClass="brand-title"/>
+                <Label text="Sistem Pembiayaan Modal Usaha Syariah"
+                       styleClass="subtitle"/>
+            </VBox>
+        </HBox>
+
+        <Label text="Masuk sesuai peran Anda untuk mengelola pengajuan Mudharabah dan Musyarakah."
+               styleClass="helper-text" wrapText="true"/>
+
+        <ValidationPanel fx:id="validationPanel"/>
+
+        <VBox spacing="12">
+            <VBox spacing="6">
+                <Label text="Username" styleClass="form-label"/>
+                <TextField fx:id="usernameField" promptText="Contoh: siti, ao, komite, admin"/>
+            </VBox>
+
+            <VBox spacing="6">
+                <Label text="Kata Sandi" styleClass="form-label"/>
+                <PasswordField fx:id="passwordField" promptText="Masukkan kata sandi"
+                               onAction="#handleLogin"/>
+            </VBox>
+        </VBox>
+
+        <Button text="Masuk ke Aplikasi" styleClass="btn-primary" maxWidth="Infinity"
+                defaultButton="true" onAction="#handleLogin"/>
+
+        <Separator/>
+
+        <VBox spacing="10">
+            <Label text="Akses Cepat Akun Demo (Sandi: demo123)" styleClass="helper-text"/>
+            <GridPane hgap="8" vgap="8">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="50"/>
+                    <ColumnConstraints percentWidth="50"/>
+                </columnConstraints>
+                <Button text="Nasabah (Bu Siti)" styleClass="btn-secondary" maxWidth="Infinity"
+                        onAction="#isiAkunNasabah" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                <Button text="Account Officer" styleClass="btn-secondary" maxWidth="Infinity"
+                        onAction="#isiAkunAo" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                <Button text="Anggota Komite" styleClass="btn-secondary" maxWidth="Infinity"
+                        onAction="#isiAkunKomite" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                <Button text="Admin Bank" styleClass="btn-secondary" maxWidth="Infinity"
+                        onAction="#isiAkunAdmin" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+            </GridPane>
+        </VBox>
+    </VBox>
+</StackPane>

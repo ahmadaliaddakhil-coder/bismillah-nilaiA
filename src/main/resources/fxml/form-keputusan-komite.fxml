@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import id.syirkahfund.ui.komponen.MoneyField?>
+<?import id.syirkahfund.ui.komponen.PercentField?>
+<?import id.syirkahfund.ui.komponen.ValidationPanel?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="id.syirkahfund.ui.FormKeputusanKomiteController">
+
+    <fx:define>
+        <ToggleGroup fx:id="keputusanToggleGroup"/>
+    </fx:define>
+
+    <top>
+        <HBox styleClass="app-topbar" spacing="12" alignment="CENTER_LEFT">
+            <Region prefWidth="10" prefHeight="24"
+                    style="-fx-background-color: #0D6E4E; -fx-background-radius: 3;"/>
+            <Label text="SyirkahFund" style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #0F172A;"/>
+            <Label text="•" style="-fx-text-fill: #CBD5E1;"/>
+            <Label text="Form 6: Antrean &amp; Keputusan Komite" styleClass="subtitle"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="userNameLabel" text="Komite" style="-fx-font-weight: bold; -fx-text-fill: #0F172A;"/>
+            <Button text="Kembali ke Beranda" styleClass="btn-secondary" onAction="#handleKembali"/>
+        </HBox>
+    </top>
+
+    <center>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
+            <VBox spacing="18">
+                <padding>
+                    <Insets top="22" right="28" bottom="28" left="28"/>
+                </padding>
+
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <VBox spacing="4" HBox.hgrow="ALWAYS">
+                        <Label text="Antrean &amp; Keputusan Komite Pembiayaan" styleClass="page-title"/>
+                        <Label text="Tinjau hasil analisis AO, justifikasi warning, serta putuskan persetujuan sesuai matriks wewenang dan prinsip maker-checker."
+                               styleClass="subtitle" wrapText="true"/>
+                    </VBox>
+                    <Button text="Muat Contoh Bu Siti" styleClass="btn-secondary" onAction="#handleMuatContohBuSiti"/>
+                </HBox>
+
+                <ValidationPanel fx:id="validationPanel"/>
+
+                <!-- Antrean Komite -->
+                <VBox styleClass="bento-card" spacing="12">
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Label text="Antrean Pengajuan Status DIANALISIS" styleClass="section-title"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="wewenangBadge" text="Matriks Wewenang" styleClass="badge badge-info"/>
+                    </HBox>
+
+                    <TableView fx:id="antreanTable">
+                        <columns>
+                            <TableColumn fx:id="colKode" text="Kode" prefWidth="120"/>
+                            <TableColumn fx:id="colNasabah" text="Nasabah &amp; Usaha" prefWidth="230"/>
+                            <TableColumn fx:id="colAkad" text="Akad" prefWidth="115"/>
+                            <TableColumn fx:id="colPlafon" text="Plafon Usulan" prefWidth="135"/>
+                            <TableColumn fx:id="colTenor" text="Tenor" prefWidth="75"/>
+                            <TableColumn fx:id="colStatus" text="Status" prefWidth="130"/>
+                        </columns>
+                        <columnResizePolicy>
+                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                        </columnResizePolicy>
+                    </TableView>
+                </VBox>
+
+                <!-- Ringkasan Analisis AO -->
+                <VBox styleClass="bento-card" spacing="12">
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Label fx:id="ringkasanJudulLabel" text="Ringkasan Analisis AO" styleClass="section-title"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="ringkasanStatusBadge" text="DIANALISIS" styleClass="badge badge-warning"/>
+                    </HBox>
+
+                    <GridPane hgap="16" vgap="10">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="33.33"/>
+                            <ColumnConstraints percentWidth="33.33"/>
+                            <ColumnConstraints percentWidth="33.34"/>
+                        </columnConstraints>
+
+                        <VBox spacing="2" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                            <Label text="Nasabah &amp; Usaha" styleClass="detail-key"/>
+                            <Label fx:id="ringkasanNasabahLabel" text="-" styleClass="detail-val" wrapText="true"/>
+                        </VBox>
+                        <VBox spacing="2" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                            <Label text="Akad &amp; Plafon Usulan" styleClass="detail-key"/>
+                            <Label fx:id="ringkasanPlafonLabel" text="-" styleClass="detail-val" wrapText="true"/>
+                        </VBox>
+                        <VBox spacing="2" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                            <Label text="Nisbah &amp; Wewenang" styleClass="detail-key"/>
+                            <Label fx:id="ringkasanNisbahLabel" text="-" styleClass="detail-val" wrapText="true"/>
+                        </VBox>
+                    </GridPane>
+
+                    <VBox spacing="2">
+                        <Label text="Catatan Skor 5C, Jaminan &amp; Justifikasi AO" styleClass="detail-key"/>
+                        <Label fx:id="ringkasanCatatanLabel" text="-" styleClass="subtitle" wrapText="true"/>
+                    </VBox>
+                </VBox>
+
+                <!-- Form Keputusan Komite -->
+                <VBox styleClass="bento-card" spacing="14">
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Label text="Form 6 — Penetapan Keputusan Komite" styleClass="section-title"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label text="Maker-Checker VR-40 &amp; Wewenang VR-41" styleClass="badge badge-info"/>
+                    </HBox>
+
+                    <VBox spacing="6">
+                        <Label text="Hasil Keputusan Komite *" styleClass="form-label"/>
+                        <HBox spacing="20" alignment="CENTER_LEFT">
+                            <RadioButton fx:id="setujuRadio" text="Setujui Pembiayaan" toggleGroup="$keputusanToggleGroup"
+                                         onAction="#handleUbahKeputusan"/>
+                            <RadioButton fx:id="revisiRadio" text="Minta Revisi (Kembalikan ke Draft)" toggleGroup="$keputusanToggleGroup"
+                                         onAction="#handleUbahKeputusan"/>
+                            <RadioButton fx:id="tolakRadio" text="Tolak Pengajuan" toggleGroup="$keputusanToggleGroup"
+                                         onAction="#handleUbahKeputusan"/>
+                        </HBox>
+                    </VBox>
+
+                    <GridPane hgap="16" vgap="12">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="33.33"/>
+                            <ColumnConstraints percentWidth="33.33"/>
+                            <ColumnConstraints percentWidth="33.34"/>
+                        </columnConstraints>
+
+                        <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                            <Label text="Plafon Final Disetujui" styleClass="form-label"/>
+                            <MoneyField fx:id="plafonFinalField"/>
+                        </VBox>
+                        <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                            <Label text="Metode Bagi Hasil Final" styleClass="form-label"/>
+                            <ComboBox fx:id="metodeFinalCombo" maxWidth="Infinity"/>
+                        </VBox>
+                        <VBox spacing="5" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                            <Label text="Nisbah Bank Final (%)" styleClass="form-label"/>
+                            <PercentField fx:id="nisbahFinalField"/>
+                        </VBox>
+                    </GridPane>
+
+                    <VBox spacing="5">
+                        <Label text="Alasan / Catatan Keputusan Komite *" styleClass="form-label"/>
+                        <TextArea fx:id="alasanArea" prefRowCount="3" wrapText="true"
+                                  promptText="Tuliskan dasar persetujuan, syarat pencairan, atau alasan penolakan/revisi..."/>
+                    </VBox>
+
+                    <HBox alignment="CENTER_RIGHT" spacing="10">
+                        <Button text="Simpan Keputusan Komite" styleClass="btn-primary" onAction="#handleSimpanKeputusan"/>
+                    </HBox>
+                </VBox>
+            </VBox>
+        </ScrollPane>
+    </center>
+</BorderPane>

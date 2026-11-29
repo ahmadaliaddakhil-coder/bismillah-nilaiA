@@ -1,14 +1,19 @@
 package id.syirkahfund.domain.validasi;
 
+import id.syirkahfund.domain.common.ValidasiGagalException;
 import id.syirkahfund.domain.pengguna.AccountOfficer;
 
+import java.util.List;
 import java.util.Objects;
 
 /**
- * Satu pelanggaran aturan VR. WARNING dapat diselesaikan dengan justifikasi AO ≥ 20 karakter.
- * Dikerjakan di TOLERAN-22.
+ * Satu pelanggaran aturan VR. WARNING dapat diselesaikan dengan justifikasi AO ≥ 20 karakter;
+ * ESKALASI diselesaikan oleh MatriksWewenang (butuh Kepala Cabang); ERROR tidak pernah selesai.
  */
 public final class Pelanggaran {
+
+    /** Panjang minimal teks justifikasi WARNING (VR-42). */
+    public static final int MIN_JUSTIFIKASI = 20;
 
     private final String kodeAturan;
     private final LevelValidasi level;
@@ -27,14 +32,37 @@ public final class Pelanggaran {
         this.pesan = Objects.requireNonNull(pesan, "pesan");
     }
 
-    /** Hanya untuk WARNING, teks ≥ 20 karakter. */
+    /**
+     * Justifikasi AO untuk WARNING. Teks di-trim dan wajib ≥ 20 karakter.
+     *
+     * @throws ValidasiGagalException (VR-42) jika pelanggaran bukan WARNING atau teks terlalu pendek
+     */
     public void beriJustifikasi(String teks, AccountOfficer oleh) {
-        throw new UnsupportedOperationException("TODO TOLERAN-22");
+        Objects.requireNonNull(oleh, "oleh");
+        if (keparahan != TingkatKeparahan.WARNING) {
+            throw gagal("Hanya WARNING yang bisa dijustifikasi; " + kodeAturan + " berkeparahan " + keparahan + ".");
+        }
+        String bersih = teks == null ? "" : teks.trim();
+        if (bersih.length() < MIN_JUSTIFIKASI) {
+            throw gagal("Justifikasi " + kodeAturan + " " + bersih.length() + " karakter; minimal "
+                    + MIN_JUSTIFIKASI + " karakter.");
+        }
+        this.justifikasi = bersih;
+        this.dijustifikasiOleh = oleh;
     }
 
     /** ERROR: false; WARNING: ada justifikasi; ESKALASI: true (diurus MatriksWewenang). */
     public boolean isTerselesaikan() {
-        throw new UnsupportedOperationException("TODO TOLERAN-22");
+        return switch (keparahan) {
+            case ERROR -> false;
+            case WARNING -> justifikasi != null;
+            case ESKALASI -> true;
+        };
+    }
+
+    private ValidasiGagalException gagal(String pesan) {
+        return new ValidasiGagalException(new HasilValidasi(List.of(new Pelanggaran(
+                "VR-42", LevelValidasi.L5_OTORISASI, TingkatKeparahan.ERROR, "justifikasi", pesan))));
     }
 
     public String getKodeAturan() {
@@ -63,5 +91,10 @@ public final class Pelanggaran {
 
     public AccountOfficer getDijustifikasiOleh() {
         return dijustifikasiOleh;
+    }
+
+    @Override
+    public String toString() {
+        return "[" + kodeAturan + " " + keparahan + "] " + pesan;
     }
 }

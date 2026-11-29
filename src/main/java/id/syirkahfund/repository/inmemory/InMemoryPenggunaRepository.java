@@ -13,7 +13,7 @@ public class InMemoryPenggunaRepository extends InMemoryRepository<Pengguna, Str
 
     @Override
     public Optional<Pengguna> cariByUsername(String username) {
-        throw new UnsupportedOperationException("TODO TOLERAN-26");
+        return data.values().stream().filter(p -> p.getUsername().equalsIgnoreCase(username)).findFirst();
     }
 
     @Override

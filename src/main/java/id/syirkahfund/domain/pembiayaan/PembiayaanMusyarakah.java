@@ -6,34 +6,42 @@ import id.syirkahfund.domain.common.Nisbah;
 import id.syirkahfund.domain.pengajuan.Akad;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.util.Objects;
 
 /**
- * Musyarakah: bank dan nasabah sama-sama menyetor modal; untung dibagi sesuai nisbah, rugi sesuai porsi modal.
- * Dikerjakan di TOLERAN-20.
+ * Musyarakah: bank dan nasabah sama-sama menyetor modal; untung dibagi sesuai nisbah (boleh berbeda dari porsi
+ * modal), rugi dibagi sesuai porsi modal.
  */
 public class PembiayaanMusyarakah extends Pembiayaan {
 
     protected final Money modalNasabah;
 
     public PembiayaanMusyarakah(Akad akad, Money modalBank, Nisbah nisbah, MetodeBagiHasil metode,
-                                Money modalNasabah) {
-        super(akad, modalBank, nisbah, metode);
+                                Money modalNasabah, Clock clock) {
+        super(akad, modalBank, nisbah, metode, clock);
         this.modalNasabah = Objects.requireNonNull(modalNasabah, "modalNasabah");
     }
 
     /** modalBank / (modalBank + modalNasabah), pecahan scale 4. */
     public BigDecimal porsiModalBank() {
-        throw new UnsupportedOperationException("TODO TOLERAN-20");
+        return modalBank.rasioTerhadap(modalBank.tambah(modalNasabah));
     }
 
+    /** 1 − porsiModalBank, pecahan scale 4. */
     public BigDecimal porsiModalNasabah() {
-        throw new UnsupportedOperationException("TODO TOLERAN-20");
+        return BigDecimal.ONE.subtract(porsiModalBank());
     }
 
+    /**
+     * Rugi dibagi sesuai porsi modal (bagian nasabah = rugi − bagian bank agar tidak ada selisih pembulatan).
+     * Flag kelalaian dicatat di hasil untuk keperluan eksekusi jaminan (VR-36).
+     */
     @Override
     public PembagianKerugian tanggungKerugian(Money rugi, boolean nasabahLalai) {
-        throw new UnsupportedOperationException("TODO TOLERAN-20");
+        pastikanRugiPositif(rugi);
+        Money bank = rugi.kali(porsiModalBank());
+        return new PembagianKerugian(rugi, bank, rugi.kurang(bank), nasabahLalai);
     }
 
     @Override

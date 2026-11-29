@@ -1,12 +1,15 @@
 package id.syirkahfund.domain.pengguna;
 
+import java.util.EnumSet;
 import java.util.Objects;
+import java.util.Set;
 
 /**
  * Anggota komite pembiayaan yang memutuskan pengajuan sesuai matriks wewenang.
- * Dikerjakan di TOLERAN-24.
  */
 public class AnggotaKomite extends Pengguna {
+
+    private static final Set<Aksi> AKSI = EnumSet.of(Aksi.PUTUSKAN);
 
     private final String nip;
     private final JabatanKomite jabatan;
@@ -22,9 +25,10 @@ public class AnggotaKomite extends Pengguna {
         return Peran.KOMITE;
     }
 
+    /** Hanya PUTUSKAN, untuk kedua jabatan. */
     @Override
     public boolean bolehMelakukan(Aksi aksi) {
-        throw new UnsupportedOperationException("TODO TOLERAN-24");
+        return AKSI.contains(aksi);
     }
 
     public String getNip() {
