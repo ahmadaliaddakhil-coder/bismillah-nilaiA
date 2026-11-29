@@ -7,7 +7,6 @@ import java.util.Objects;
 
 /**
  * Hasil verifikasi dokumen dan kunjungan usaha oleh AO.
- * Dikerjakan di TOLERAN-30.
  */
 public class HasilVerifikasi {
 
