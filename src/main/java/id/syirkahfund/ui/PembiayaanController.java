@@ -150,7 +150,7 @@ public class PembiayaanController implements LayarController {
         }
     }
 
-    /** Mengisi Form 8 dengan tagihan berikutnya: pokok jadwal + bagian bank laporan yang belum dibayar. */
+    /** Mengisi Form 8: pokok jadwal berikutnya + sisa bagi hasil bank periode tertua yang masih terutang. */
     private void isiDefaultSetoran(Pembiayaan p) {
         try {
             Money tagihan = services.pembayaranService().tagihanBerikutnya(p.getId());
@@ -159,12 +159,11 @@ public class PembiayaanController implements LayarController {
             tagihanBadge.setText("Tagihan: -");
         }
         Money pokok = p.jadwalBerikutnya().map(JadwalSetoran::getPokok).orElse(Money.NOL);
-        Money bagiHasil = p.bagiHasilTerutang();
-        // Periode setoran = periode laporan yang dibayar bagi hasilnya; tanpa laporan terutang, bulan jatuh tempo.
-        YearMonth periode = !bagiHasil.isNol() && p.periodeLaporanTerakhir().isPresent()
-                ? p.periodeLaporanTerakhir().get()
-                : p.jadwalBerikutnya().map(j -> YearMonth.from(j.getJatuhTempo()))
-                        .orElse(YearMonth.now(services.clock()));
+        // Periode setoran = periode laporan tertua yang bagi hasilnya masih terutang; jika tidak ada, bulan jatuh tempo.
+        YearMonth periode = p.periodeBagiHasilTertunggak()
+                .orElseGet(() -> p.jadwalBerikutnya().map(j -> YearMonth.from(j.getJatuhTempo()))
+                        .orElse(YearMonth.now(services.clock())));
+        Money bagiHasil = p.bagiHasilTerutang(periode);
         periodeSetoranField.setText(periode.toString());
         pokokField.setMoney(pokok);
         bagiHasilField.setMoney(bagiHasil);

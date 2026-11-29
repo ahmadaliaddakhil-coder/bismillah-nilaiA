@@ -60,9 +60,11 @@ public class PembayaranService {
 
     /**
      * Menerima setoran: sisa pokok berkurang, LUNAS saat pokok 0 (AC-11), BERMASALAH kembali AKTIF bila
-     * tunggakan sudah tertutup (AC-12), ta'zir masuk Dana Sosial.
+     * tunggakan sudah tertutup (AC-12), ta'zir masuk Dana Sosial. Bagi hasil disetor per periode laporan;
+     * yang kurang tetap terutang.
      *
-     * @throws ValidasiGagalException jika ada ERROR (mis. ta'zir tanpa tanda mampu-menunda, pokok melebihi sisa)
+     * @throws ValidasiGagalException jika ada ERROR (mis. ta'zir tanpa tanda mampu-menunda, pokok melebihi sisa,
+     *                                bagi hasil melebihi utang bagi hasil periode itu)
      */
     public void bayar(String idPembiayaan, Setoran s) {
         Objects.requireNonNull(s, "s");
@@ -73,6 +75,13 @@ public class PembayaranService {
             hasil = hasil.gabung(new HasilValidasi(List.of(new Pelanggaran("VR-07", LevelValidasi.L1_FORMAT,
                     TingkatKeparahan.ERROR, "pokok", "Setoran pokok " + s.getPokok().format()
                     + " melebihi sisa pokok " + p.getSisaPokok().format() + "."))));
+        }
+        Money bagiHasilTerutang = p.bagiHasilTerutang(s.getPeriode());
+        if (s.getBagiHasil().compareTo(bagiHasilTerutang) > 0) {
+            hasil = hasil.gabung(new HasilValidasi(List.of(new Pelanggaran("VR-07", LevelValidasi.L1_FORMAT,
+                    TingkatKeparahan.ERROR, "bagiHasil", "Setoran bagi hasil " + s.getBagiHasil().format()
+                    + " melebihi bagi hasil terutang periode " + s.getPeriode() + " sebesar "
+                    + bagiHasilTerutang.format() + "."))));
         }
         if (hasil.adaError()) {
             throw new ValidasiGagalException(hasil);

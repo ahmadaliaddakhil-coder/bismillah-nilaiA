@@ -24,7 +24,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 /**
  * Pembiayaan aktif hasil pencairan akad. Bagi hasil dihitung dengan template method
@@ -158,13 +157,44 @@ public abstract class Pembiayaan {
         return jadwal.stream().filter(j -> !j.isLunas()).findFirst();
     }
 
-    /** Σ bagian bank dari HasilBagi yang periodenya belum dibayar lewat Setoran. */
+    /**
+     * Total bagi hasil bank yang belum dibayar: Σ {@link #bagiHasilTerutang(YearMonth)} untuk setiap periode laporan.
+     * Bagian bank dihitung dari realisasi laporan usaha, jadi utangnya baru lunas bila nominalnya benar-benar disetor.
+     */
     public Money bagiHasilTerutang() {
-        Set<YearMonth> sudahDibayar = daftarSetoran.stream().map(Setoran::getPeriode).collect(Collectors.toSet());
         return daftarBagiHasil.stream()
-                .filter(h -> !sudahDibayar.contains(h.getPeriode()))
+                .map(HasilBagi::getPeriode)
+                .distinct()
+                .map(this::bagiHasilTerutang)
+                .reduce(Money.NOL, Money::tambah);
+    }
+
+    /**
+     * Sisa bagi hasil bank untuk satu periode: bagian bank periode itu − Σ bagi hasil setoran periode itu
+     * (minimal Rp0). Setoran sebagian menyisakan utang; setoran Rp0 tidak menghapusnya.
+     */
+    public Money bagiHasilTerutang(YearMonth periode) {
+        Objects.requireNonNull(periode, "periode");
+        Money bagianBank = daftarBagiHasil.stream()
+                .filter(h -> h.getPeriode().equals(periode))
                 .map(HasilBagi::getBagianBank)
                 .reduce(Money.NOL, Money::tambah);
+        Money dibayar = daftarSetoran.stream()
+                .filter(st -> st.getPeriode().equals(periode))
+                .map(Setoran::getBagiHasil)
+                .reduce(Money.NOL, Money::tambah);
+        Money sisa = bagianBank.kurang(dibayar);
+        return sisa.isNegatif() ? Money.NOL : sisa;
+    }
+
+    /** Periode tertua yang bagi hasilnya masih terutang (untuk mengisi Form 8). */
+    public Optional<YearMonth> periodeBagiHasilTertunggak() {
+        return daftarBagiHasil.stream()
+                .map(HasilBagi::getPeriode)
+                .distinct()
+                .sorted()
+                .filter(periode -> !bagiHasilTerutang(periode).isNol())
+                .findFirst();
     }
 
     /** Periode laporan terakhir yang sudah dihitung bagi hasilnya (VR-14). */
