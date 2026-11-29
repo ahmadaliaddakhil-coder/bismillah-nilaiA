@@ -44,7 +44,7 @@ public class Main extends Application {
 
         MatriksWewenang matriks = buatMatriksWewenang();
         KatalogAturan katalog = new KatalogAturan();
-        PembiayaanFactory pembiayaanFactory = new PembiayaanFactory();
+        PembiayaanFactory pembiayaanFactory = new PembiayaanFactory(clock);
         DanaSosial danaSosial = new DanaSosial();
 
         AuthService authService = new AuthService(penggunaRepo);
@@ -57,10 +57,11 @@ public class Main extends Application {
                 new NasabahService(penggunaRepo, authService, katalog, konteksFactory, clock),
                 new PengajuanService(pengajuanRepo, authService, katalog, konteksFactory, clock),
                 new AnalisisService(pengajuanRepo, authService, katalog, konteksFactory, clock),
-                new KeputusanService(pengajuanRepo, authService, matriks, konteksFactory, clock),
-                new AkadService(pengajuanRepo, pembiayaanRepo, pembiayaanFactory, authService, konteksFactory, clock),
+                new KeputusanService(pengajuanRepo, authService, katalog, matriks, konteksFactory, clock),
+                new AkadService(pengajuanRepo, pembiayaanRepo, pembiayaanFactory, authService, katalog,
+                        konteksFactory, clock),
                 new BagiHasilService(pembiayaanRepo, authService, katalog, konteksFactory, clock),
-                new PembayaranService(pembiayaanRepo, authService, danaSosial, clock),
+                new PembayaranService(pembiayaanRepo, authService, katalog, konteksFactory, danaSosial, clock),
                 new PemantauanService(pembiayaanRepo, katalog, konteksFactory, clock),
                 clock
         );
