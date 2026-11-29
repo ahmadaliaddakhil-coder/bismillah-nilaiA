@@ -32,7 +32,7 @@ public class Nasabah extends Pengguna {
     private final String alamatDomisili;
     private final NomorTelepon telepon;
     private final String email;
-    private final String npwp;
+    private String npwp;
     private final List<Usaha> daftarUsaha = new ArrayList<>();
 
     /**
@@ -58,8 +58,17 @@ public class Nasabah extends Pengguna {
         this.npwp = npwp;
     }
 
+    /** Melengkapi/memperbarui NPWP (mis. setelah pengajuan ditolak VR-27); format diperiksa VR-05 di service. */
+    public void perbaruiNpwp(String npwpBaru) {
+        this.npwp = npwpBaru == null || npwpBaru.isBlank() ? null : npwpBaru.trim();
+    }
+
     public void tambahUsaha(Usaha usaha) {
-        daftarUsaha.add(Objects.requireNonNull(usaha, "usaha"));
+        Objects.requireNonNull(usaha, "usaha");
+        if (cariUsaha(usaha.getId()).isPresent()) {
+            return;
+        }
+        daftarUsaha.add(usaha);
     }
 
     /** Usaha milik nasabah ini berdasarkan id. */
