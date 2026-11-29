@@ -40,3 +40,4 @@ bin/
 
 # Data lokal (persistensi JSON, TOLERAN-57)
 data/*.json
+PR-TEXT.md
