@@ -227,7 +227,7 @@ public class DashboardController implements LayarController {
         switch (peran) {
             case NASABAH -> {
                 navContainer.getChildren().add(buatTombolNav("Profil & Usaha (Form 1-2)", false,
-                        () -> tampilkanInfoForm("TOLERAN-42", "Form Profil Nasabah & Data Usaha akan dibuka pada tahap TOLERAN-42.")));
+                        () -> sceneManager.tampilkan("form-nasabah-usaha.fxml")));
                 navContainer.getChildren().add(buatTombolNav("Ajukan Pembiayaan (Form 3-4)", false,
                         () -> tampilkanInfoForm("TOLERAN-43", "Form Pengajuan Pembiayaan (Mudharabah/Musyarakah) & Jaminan akan dibuka pada tahap TOLERAN-43.")));
                 navContainer.getChildren().add(buatTombolNav("Laporan & Setoran (Form 7-8)", false,
