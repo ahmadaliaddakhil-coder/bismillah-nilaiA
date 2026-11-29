@@ -178,6 +178,38 @@ class SkenarioBuSitiTest {
         assertEquals(rp(2_500_000), app.pembayaran.tagihanBerikutnya(p.getId()));
     }
 
+    /** TOLERAN-58: bayar pokok dengan bagi hasil Rp0 tidak menghapus bagian bank Rp1.350.000. */
+    @Test
+    void bagiHasilNolTidakMenghapusUtangBagiHasil() {
+        Pembiayaan p = cairkanBuSiti();
+        app.loginSebagai(siti, "siti123");
+        app.bagiHasil.kirimLaporan(p.getId(), laporan(YearMonth.of(2026, 11), 45_000_000, siti, DataUji.HARI_INI));
+
+        app.pembayaran.bayar(p.getId(), new Setoran(DataUji.HARI_INI, YearMonth.of(2026, 11), rp(2_500_000),
+                Money.NOL, Money.NOL, "TRF-001"));
+
+        assertEquals(rp(57_500_000), p.getSisaPokok());
+        assertEquals(rp(1_350_000), p.bagiHasilTerutang());
+        assertEquals(rp(3_850_000), app.pembayaran.tagihanBerikutnya(p.getId()));
+    }
+
+    /** TOLERAN-58: bagi hasil melebihi utang periode → ERROR, setoran tidak dicatat. */
+    @Test
+    void bagiHasilMelebihiUtangPeriodeDitolak() {
+        Pembiayaan p = cairkanBuSiti();
+        app.loginSebagai(siti, "siti123");
+        app.bagiHasil.kirimLaporan(p.getId(), laporan(YearMonth.of(2026, 11), 45_000_000, siti, DataUji.HARI_INI));
+
+        ValidasiGagalException e = assertThrows(ValidasiGagalException.class, () -> app.pembayaran.bayar(p.getId(),
+                new Setoran(DataUji.HARI_INI, YearMonth.of(2026, 11), rp(2_500_000), rp(1_350_001), Money.NOL,
+                        "TRF-LEBIH")));
+
+        assertEquals(List.of("bagiHasil"), e.getHasil().semua().stream().map(Pelanggaran::getField).toList());
+        assertEquals(rp(60_000_000), p.getSisaPokok());
+        assertTrue(p.getDaftarSetoran().isEmpty());
+        assertEquals(rp(1_350_000), p.bagiHasilTerutang());
+    }
+
     @Test
     void ac11SetoranTerakhirLewatServiceMembuatLunas() {
         Pembiayaan p = cairkanBuSiti();

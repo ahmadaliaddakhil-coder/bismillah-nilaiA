@@ -111,6 +111,34 @@ class PembiayaanTest {
         assertEquals(YearMonth.of(2026, 12), p.periodeLaporanTerakhir().orElseThrow());
     }
 
+    /** TOLERAN-58: utang bagi hasil per periode hanya berkurang sebesar bagi hasil yang benar-benar disetor. */
+    @ParameterizedTest
+    @CsvSource({
+            "0,       1350000",
+            "1000000, 350000",
+            "1349999, 1",
+            "1350000, 0"
+    })
+    void bagiHasilTerutangBerkurangSesuaiNominalSetoran(long dibayar, long sisa) {
+        Pembiayaan p = factory.buatDari(DataUji.akadSah(JenisAkad.MUSYARAKAH, rp(60_000_000), rp(20_000_000),
+                Nisbah.bankPersen("3"), JenisMetodeBagiHasil.REVENUE_SHARING, 24));
+        p.hitungBagiHasil(laporan(45_000_000, 27_000_000, 8_000_000));
+        p.terimaSetoran(new Setoran(LocalDate.of(2027, 1, 5), YearMonth.of(2026, 12), rp(2_500_000), rp(dibayar),
+                Money.NOL, "TRF-1"));
+
+        assertEquals(rp(sisa), p.bagiHasilTerutang(YearMonth.of(2026, 12)));
+        assertEquals(rp(sisa), p.bagiHasilTerutang());
+        assertEquals(sisa == 0, p.periodeBagiHasilTertunggak().isEmpty());
+    }
+
+    @Test
+    void bagiHasilTerutangPeriodeTanpaLaporanAdalahNol() {
+        Pembiayaan p = factory.buatDari(DataUji.akadSah(JenisAkad.MUSYARAKAH, rp(60_000_000), rp(20_000_000),
+                Nisbah.bankPersen("3"), JenisMetodeBagiHasil.REVENUE_SHARING, 24));
+        assertEquals(Money.NOL, p.bagiHasilTerutang(YearMonth.of(2026, 12)));
+        assertTrue(p.periodeBagiHasilTertunggak().isEmpty());
+    }
+
     @Test
     void factoryMemilihTurunanSesuaiAkad() {
         assertInstanceOf(PembiayaanMudharabah.class, mudharabah("10", JenisMetodeBagiHasil.REVENUE_SHARING));
