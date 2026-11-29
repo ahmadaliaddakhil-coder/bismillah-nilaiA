@@ -30,7 +30,7 @@ class KatalogAturanTest {
     void setiapVr01Sampai45TerdaftarDiMinimalSatuPipeline() {
         Set<String> semua = new TreeSet<>();
         Stream.of(katalog.untukNasabah(), katalog.untukUsaha(), katalog.untukPengajuan(), katalog.untukAnalisis(),
-                        katalog.untukKirimKomite(), katalog.untukKeputusan(), katalog.untukWewenang(),
+                        katalog.untukKirimKomite(), katalog.untukKeputusan(), katalog.untukWewenang(), katalog.untukAkad(),
                         katalog.untukLaporan(), katalog.untukKerugian(), katalog.untukSetoran(),
                         katalog.untukPemantauan())
                 .forEach(p -> semua.addAll(p.daftarKode()));

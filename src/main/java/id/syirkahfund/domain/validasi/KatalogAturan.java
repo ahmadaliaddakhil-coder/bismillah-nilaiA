@@ -177,6 +177,13 @@ public class KatalogAturan {
         return new PipelineValidasi<Pengajuan>().tambah(new VR41JumlahPemutus());
     }
 
+    /** Pembuatan akad dari pengajuan DISETUJUI. */
+    public PipelineValidasi<Pengajuan> untukAkad() {
+        return new PipelineValidasi<Pengajuan>()
+                .tambah(new VR34NisbahPersen())
+                .tambah(new VR39TransisiStatusSah(StatusPengajuan.AKAD_DITANDATANGANI));
+    }
+
     /** Form 7 laporan usaha bulanan. */
     public PipelineValidasi<LaporanPembiayaan> untukLaporan() {
         return new PipelineValidasi<LaporanPembiayaan>()
