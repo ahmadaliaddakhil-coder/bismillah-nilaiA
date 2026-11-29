@@ -1,10 +1,14 @@
 package id.syirkahfund.domain.pengguna;
 
+import java.util.EnumSet;
+import java.util.Set;
+
 /**
  * Admin bank: mencairkan dana dan menutup pembiayaan.
- * Dikerjakan di TOLERAN-24.
  */
 public class Admin extends Pengguna {
+
+    private static final Set<Aksi> AKSI = EnumSet.of(Aksi.CAIRKAN, Aksi.TUTUP);
 
     public Admin(String username, String passwordHash, String nama) {
         super(username, passwordHash, nama);
@@ -15,8 +19,9 @@ public class Admin extends Pengguna {
         return Peran.ADMIN;
     }
 
+    /** CAIRKAN, TUTUP. */
     @Override
     public boolean bolehMelakukan(Aksi aksi) {
-        throw new UnsupportedOperationException("TODO TOLERAN-24");
+        return AKSI.contains(aksi);
     }
 }

@@ -13,5 +13,6 @@ public interface PembiayaanRepository extends Repository<Pembiayaan, String> {
 
     List<Pembiayaan> cariByNasabah(Nasabah n);
 
+    /** Pembiayaan yang belum ditutup (AKTIF atau BERMASALAH). */
     List<Pembiayaan> cariAktif();
 }
