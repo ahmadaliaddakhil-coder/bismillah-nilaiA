@@ -5,16 +5,21 @@ import id.syirkahfund.domain.common.NomorTelepon;
 import id.syirkahfund.domain.nasabah.Usaha;
 
 import java.time.LocalDate;
+import java.time.Period;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 
 /**
  * Nasabah pemohon pembiayaan beserta data KTP dan daftar usahanya.
- * Dikerjakan di TOLERAN-24.
  */
 public class Nasabah extends Pengguna {
+
+    private static final Set<Aksi> AKSI = EnumSet.of(Aksi.AJUKAN, Aksi.TANDA_TANGAN, Aksi.INPUT_LAPORAN, Aksi.BAYAR);
 
     private final Nik nik;
     private final String namaSesuaiKtp;
@@ -54,12 +59,21 @@ public class Nasabah extends Pengguna {
     }
 
     public void tambahUsaha(Usaha usaha) {
-        throw new UnsupportedOperationException("TODO TOLERAN-24");
+        daftarUsaha.add(Objects.requireNonNull(usaha, "usaha"));
+    }
+
+    /** Usaha milik nasabah ini berdasarkan id. */
+    public Optional<Usaha> cariUsaha(String idUsaha) {
+        return daftarUsaha.stream().filter(u -> u.getId().equals(idUsaha)).findFirst();
     }
 
     /** Usia dalam tahun penuh pada tanggal tertentu (Period.between). */
     public int usiaPada(LocalDate tanggal) {
-        throw new UnsupportedOperationException("TODO TOLERAN-24");
+        return Period.between(tanggalLahir, Objects.requireNonNull(tanggal, "tanggal")).getYears();
+    }
+
+    public boolean isMenikah() {
+        return statusPerkawinan == StatusPerkawinan.MENIKAH;
     }
 
     @Override
@@ -67,9 +81,10 @@ public class Nasabah extends Pengguna {
         return Peran.NASABAH;
     }
 
+    /** AJUKAN, TANDA_TANGAN, INPUT_LAPORAN, BAYAR. */
     @Override
     public boolean bolehMelakukan(Aksi aksi) {
-        throw new UnsupportedOperationException("TODO TOLERAN-24");
+        return AKSI.contains(aksi);
     }
 
     public Nik getNik() {

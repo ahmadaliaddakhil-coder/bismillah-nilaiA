@@ -3,6 +3,17 @@ package id.syirkahfund;
 import id.syirkahfund.domain.common.Money;
 import id.syirkahfund.domain.common.Nik;
 import id.syirkahfund.domain.common.NomorTelepon;
+import id.syirkahfund.domain.nasabah.BentukUsaha;
+import id.syirkahfund.domain.nasabah.HubunganPemilik;
+import id.syirkahfund.domain.nasabah.Jaminan;
+import id.syirkahfund.domain.nasabah.JenisJaminan;
+import id.syirkahfund.domain.nasabah.KategoriUsaha;
+import id.syirkahfund.domain.nasabah.StatusTempatUsaha;
+import id.syirkahfund.domain.nasabah.Usaha;
+import id.syirkahfund.domain.pembiayaan.JenisAkad;
+import id.syirkahfund.domain.pengajuan.Pengajuan;
+import id.syirkahfund.domain.pengajuan.RincianPenggunaanDana;
+import id.syirkahfund.domain.pengajuan.TujuanPenggunaan;
 import id.syirkahfund.domain.pengguna.AccountOfficer;
 import id.syirkahfund.domain.pengguna.Admin;
 import id.syirkahfund.domain.pengguna.AnggotaKomite;
@@ -19,6 +30,7 @@ import id.syirkahfund.repository.inmemory.InMemoryPengajuanRepository;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 
 /** Data uji bersama: Clock tetap 27-11-2026 dan kasus "Dapur Bu Siti" (AGENTS.md bagian 10). */
 public final class DataUji {
@@ -35,7 +47,7 @@ public final class DataUji {
     }
 
     public static String hash(String password) {
-        return "hash:" + password; // diganti Pengguna.hashPassword di TOLERAN-24
+        return Pengguna.hashPassword(password);
     }
 
     /** Siti Aminah, NPWP kosong (untuk demo VR-27). */
@@ -48,6 +60,36 @@ public final class DataUji {
                 tanggalLahir, JenisKelamin.PEREMPUAN, StatusPerkawinan.MENIKAH, 2,
                 "Jl. Cihampelas No. 12, Bandung", "Jl. Cihampelas No. 12, Bandung",
                 new NomorTelepon("081234567890"), "siti.aminah@contoh.id", npwp);
+    }
+
+    /** Warung makan Sunda: pendapatan 45 jt, HPP 27 jt, biaya 8 jt → laba 10 jt; sewa s.d. 2029-12-31. */
+    public static Usaha usahaSiti() {
+        return usaha(KategoriUsaha.KULINER);
+    }
+
+    public static Usaha usaha(KategoriUsaha kategori) {
+        return new Usaha("Dapur Bu Siti", kategori, BentukUsaha.PERORANGAN, null, LocalDate.of(2024, 5, 1),
+                StatusTempatUsaha.SEWA, LocalDate.of(2029, 12, 31), 4,
+                rp(45_000_000), rp(27_000_000), rp(8_000_000));
+    }
+
+    /** BPKB mobil nilai pasar 90 jt (likuidasi 54 jt), dinilai 2026-10-15. */
+    public static Jaminan jaminanSiti() {
+        return new Jaminan(JenisJaminan.BPKB_MOBIL, "BPKB-D1234XY", "Siti Aminah", HubunganPemilik.SENDIRI,
+                rp(90_000_000), LocalDate.of(2026, 10, 15));
+    }
+
+    /** Musyarakah 60 jt, tenor 24, modal sendiri 20 jt, peralatan 35 jt + renovasi 25 jt. */
+    public static Pengajuan pengajuanSiti(Nasabah nasabah, Usaha usaha) {
+        return pengajuan(nasabah, usaha, rp(60_000_000), TujuanPenggunaan.PERALATAN_USAHA);
+    }
+
+    public static Pengajuan pengajuan(Nasabah nasabah, Usaha usaha, Money plafon, TujuanPenggunaan tujuan) {
+        Money renovasi = rp(25_000_000);
+        return new Pengajuan(nasabah, usaha, JenisAkad.MUSYARAKAH, plafon, 24, tujuan,
+                List.of(new RincianPenggunaanDana("Peralatan dapur", plafon.kurang(renovasi)),
+                        new RincianPenggunaanDana("Renovasi", renovasi)),
+                rp(20_000_000), "Tabungan pribadi", rp(45_000_000), List.of(jaminanSiti()));
     }
 
     public static AccountOfficer ao() {
