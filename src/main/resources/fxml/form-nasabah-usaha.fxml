@@ -8,6 +8,7 @@
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Spinner?>
 <?import javafx.scene.control.TextArea?>
@@ -32,7 +33,7 @@
             <Label text="Form 1–2: Data Nasabah &amp; Usaha" styleClass="subtitle"/>
             <Region HBox.hgrow="ALWAYS"/>
             <Label fx:id="userNameLabel" text="Nasabah" style="-fx-font-weight: bold; -fx-text-fill: #0F172A;"/>
-            <Button text="Kembali ke Beranda" styleClass="btn-secondary" onAction="#handleKembali"/>
+            <Button fx:id="kembaliButton" text="Kembali ke Beranda" styleClass="btn-secondary" onAction="#handleKembali"/>
         </HBox>
     </top>
 
@@ -60,6 +61,19 @@
                         <Label text="Form 1 — Identitas &amp; Kontak Nasabah" styleClass="section-title"/>
                         <Region HBox.hgrow="ALWAYS"/>
                         <Label text="Validasi L1–L3 (NIK, Usia, Kontak)" styleClass="badge badge-info"/>
+                    </HBox>
+
+                    <Label fx:id="modeForm1Label" styleClass="helper-text" wrapText="true"/>
+
+                    <HBox fx:id="akunBaruBox" spacing="16" visible="false" managed="false">
+                        <VBox spacing="5" HBox.hgrow="ALWAYS">
+                            <Label text="Username Akun Baru *" styleClass="form-label"/>
+                            <TextField fx:id="usernameBaruField" promptText="Contoh: sitiaminah"/>
+                        </VBox>
+                        <VBox spacing="5" HBox.hgrow="ALWAYS">
+                            <Label text="Kata Sandi Akun Baru *" styleClass="form-label"/>
+                            <PasswordField fx:id="passwordBaruField" promptText="Minimal 6 karakter"/>
+                        </VBox>
                     </HBox>
 
                     <GridPane hgap="16" vgap="12">
@@ -136,7 +150,7 @@
                 </VBox>
 
                 <!-- Form 2: Data Usaha -->
-                <VBox styleClass="bento-card" spacing="14">
+                <VBox fx:id="usahaCard" styleClass="bento-card" spacing="14">
                     <HBox alignment="CENTER_LEFT" spacing="10">
                         <Label text="Form 2 — Data Usaha &amp; Kinerja Keuangan" styleClass="section-title"/>
                         <Region HBox.hgrow="ALWAYS"/>

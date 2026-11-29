@@ -57,7 +57,7 @@ ada improvisasi data. Akun ada di README → "Akun demo".
 
 | # | Akun | Layar / klik | Yang terlihat | Narasi |
 |---|---|---|---|---|
-| 4.1 | `rina` / `ao123` | Dashboard pemantauan → pembiayaan Bu Ani | Status **BERMASALAH**, label **Kol 2 (DPK)**, tunggakan ± 40 hari | Ahmad: kolektibilitas dari hari tunggakan; Kol ≥ 2 = BERMASALAH (VR-45) |
+| 4.1 | `rina` / `ao123` | Dashboard pemantauan → pembiayaan Bu Ani | Status **BERMASALAH**, label **Kol 2 (DALAM PERHATIAN KHUSUS)**, tunggakan ± 20 hari | Ahmad: kolektibilitas dari hari tunggakan; Kol ≥ 2 = BERMASALAH (VR-45) |
 | 4.2 | `ani` / `ani123` | Login → Form 8 → bayar angsuran pertama | Status kembali **AKTIF** (AC-12) | |
 
 ## Jika ada yang gagal saat demo
