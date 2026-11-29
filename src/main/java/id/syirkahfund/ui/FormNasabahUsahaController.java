@@ -247,7 +247,7 @@ public class FormNasabahUsahaController implements LayarController {
             String username = usernameBaruField.getText().trim();
             Nasabah nasabahBaru = new Nasabah(
                     username,
-                    Pengguna.hashPassword(passwordBaruField.getText()),
+                    Pengguna.hashPasswordBaru(passwordBaruField.getText()),
                     new Nik(nikField.getText().trim()),
                     namaField.getText().trim(),
                     tempatLahirField.getText().trim(),

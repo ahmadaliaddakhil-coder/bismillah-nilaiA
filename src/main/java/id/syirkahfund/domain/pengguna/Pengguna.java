@@ -13,6 +13,9 @@ import java.util.UUID;
  */
 public abstract class Pengguna {
 
+    /** Panjang minimal kata sandi untuk akun yang baru didaftarkan. */
+    public static final int MIN_PANJANG_PASSWORD = 6;
+
     protected final String id;
     protected final String username;
     protected final String passwordHash;
@@ -34,6 +37,21 @@ public abstract class Pengguna {
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-256 tidak tersedia", e);
         }
+    }
+
+    /**
+     * Hash kata sandi untuk akun baru (Form 1 pendaftaran); menolak kata sandi yang terlalu pendek.
+     * Akun yang sudah ada dan login tidak terpengaruh.
+     *
+     * @throws IllegalArgumentException jika kata sandi kosong atau kurang dari {@link #MIN_PANJANG_PASSWORD} karakter
+     */
+    public static String hashPasswordBaru(String password) {
+        int panjang = password == null ? 0 : password.length();
+        if (panjang < MIN_PANJANG_PASSWORD) {
+            throw new IllegalArgumentException("Kata sandi " + panjang + " karakter terlalu pendek; minimal "
+                    + MIN_PANJANG_PASSWORD + " karakter.");
+        }
+        return hashPassword(password);
     }
 
     public boolean cekPassword(String password) {
