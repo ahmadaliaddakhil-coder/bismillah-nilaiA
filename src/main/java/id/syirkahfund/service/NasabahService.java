@@ -44,6 +44,11 @@ public class NasabahService {
         }
         HasilValidasi hasil = katalog.untukNasabah().jalankan(n, konteksFactory.buat());
         if (!hasil.adaError()) {
+            penggunaRepo.cariByUsername(n.getUsername())
+                    .filter(lain -> !lain.getId().equals(n.getId()))
+                    .ifPresent(lain -> {
+                        throw new AksesDitolakException("Username " + n.getUsername() + " sudah dipakai.");
+                    });
             penggunaRepo.simpan(n);
         }
         return hasil;
@@ -65,6 +70,23 @@ public class NasabahService {
         if (!hasil.adaError()) {
             nasabah.tambahUsaha(u);
             penggunaRepo.simpan(nasabah);
+        }
+        return hasil;
+    }
+
+    /**
+     * Form 1 untuk nasabah yang login: melengkapi/memperbarui NPWP lalu memvalidasi ulang data nasabah.
+     * Jika ada ERROR, NPWP dikembalikan ke nilai lama (data tidak berubah).
+     */
+    public HasilValidasi perbaruiNpwp(String npwpBaru) {
+        Nasabah aktif = auth.penggunaAktifSebagai(Nasabah.class);
+        String npwpLama = aktif.getNpwp();
+        aktif.perbaruiNpwp(npwpBaru);
+        HasilValidasi hasil = katalog.untukNasabah().jalankan(aktif, konteksFactory.buat());
+        if (hasil.adaError()) {
+            aktif.perbaruiNpwp(npwpLama);
+        } else {
+            penggunaRepo.simpan(aktif);
         }
         return hasil;
     }

@@ -72,7 +72,7 @@ Dimuat otomatis oleh `service.DataDemo` saat aplikasi start (TOLERAN-47).
 | Nasabah | `siti` | `siti123` | Kasus 1 Dapur Bu Siti: draft musyarakah Rp60 jt, NPWP kosong → ajukan = ERROR VR-27; isi NPWP → lulus |
 | Nasabah | `joko` | `joko123` | Kasus 2: usaha minuman keras → ajukan = DITOLAK otomatis (VR-32) |
 | Nasabah | `hendra` | `hendra123` | Kasus 3: plafon Rp300 jt sudah DIANALISIS → butuh 2 anggota komite + Kepala Cabang (VR-41) |
-| Nasabah | `ani` | `ani123` | Kasus 4: pembiayaan cair 70 hari lalu tanpa setoran → BERMASALAH (Kol 2, AC-12) |
+| Nasabah | `ani` | `ani123` | Kasus 4: pembiayaan cair 50 hari lalu tanpa setoran → BERMASALAH (Kol 2, AC-12) |
 | Account Officer | `rina` | `ao123` | Verifikasi dan analisis Bu Siti (WARNING VR-24 40,53% dan VR-25 90%) |
 | Anggota Komite | `budi` | `komite123` | Keputusan komite |
 | Anggota Komite | `dewi` | `komite123` | Persetujuan kedua kasus 3 |

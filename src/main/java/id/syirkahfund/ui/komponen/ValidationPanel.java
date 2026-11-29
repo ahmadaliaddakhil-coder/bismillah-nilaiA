@@ -145,7 +145,15 @@ public class ValidationPanel extends VBox {
         VBox item = buatItem(judul, p.getPesan(), styleClass);
 
         if (p.getKeparahan() == TingkatKeparahan.WARNING) {
-            tambahkanPanelJustifikasi(item, p);
+            if (onJustifikasi != null) {
+                tambahkanPanelJustifikasi(item, p);
+            } else if (p.getJustifikasi() != null && !p.getJustifikasi().isBlank()) {
+                // Layar tanpa input justifikasi (mis. komite/pemantauan): tampilkan justifikasi yang sudah ada saja.
+                Label tersimpan = new Label("Justifikasi AO: " + p.getJustifikasi());
+                tersimpan.getStyleClass().add("helper-text");
+                tersimpan.setWrapText(true);
+                item.getChildren().add(tersimpan);
+            }
         }
         return item;
     }

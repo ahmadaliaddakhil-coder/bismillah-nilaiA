@@ -6,6 +6,7 @@ import id.syirkahfund.domain.pembiayaan.Pembiayaan;
 import id.syirkahfund.domain.pembiayaan.PembiayaanFactory;
 import id.syirkahfund.domain.pengajuan.Akad;
 import id.syirkahfund.domain.pengajuan.Pengajuan;
+import id.syirkahfund.domain.pengajuan.StatusPengajuan;
 import id.syirkahfund.domain.pengguna.Admin;
 import id.syirkahfund.domain.pengguna.Aksi;
 import id.syirkahfund.domain.pengguna.Nasabah;
@@ -126,6 +127,36 @@ public class AkadService {
     /** Akad untuk pengajuan tertentu, jika sudah dibuat. */
     public Optional<Akad> akadUntuk(String idPengajuan) {
         return akadPerNomor.values().stream().filter(a -> a.getPengajuan().getId().equals(idPengajuan)).findFirst();
+    }
+
+    /**
+     * Pengajuan DISETUJUI atau AKAD_DITANDATANGANI yang belum dicairkan (layar Akad dan Pencairan).
+     * Nasabah hanya melihat miliknya sendiri; admin melihat semua.
+     */
+    public List<Pengajuan> pengajuanSiapAkad() {
+        Pengguna aktif = pastikanPihakAkad();
+        return pengajuanRepo.semua().stream()
+                .filter(p -> p.getStatus() == StatusPengajuan.DISETUJUI
+                        || p.getStatus() == StatusPengajuan.AKAD_DITANDATANGANI)
+                .filter(p -> !(aktif instanceof Nasabah n) || n.getId().equals(p.getNasabah().getId()))
+                .filter(p -> pembiayaanRepo.semua().stream()
+                        .noneMatch(b -> b.getAkad().getPengajuan().getId().equals(p.getId())))
+                .toList();
+    }
+
+    /**
+     * Pembiayaan yang boleh dilihat pengguna aktif (Form 7–8, pemantauan): nasabah → miliknya sendiri;
+     * AO, komite, dan admin → semua pembiayaan.
+     */
+    public List<Pembiayaan> daftarPembiayaan() {
+        Pengguna aktif = auth.getPenggunaAktif();
+        if (aktif == null) {
+            throw new AksesDitolakException("Silakan login terlebih dahulu.");
+        }
+        if (aktif instanceof Nasabah n) {
+            return pembiayaanRepo.cariByNasabah(n);
+        }
+        return pembiayaanRepo.semua();
     }
 
     /** Akad yang menunggu tanda tangan atau pencairan. */

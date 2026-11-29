@@ -55,7 +55,7 @@ import java.util.Objects;
  *       {@link #sitiSalahKetikTanggalLahir()} di Form 1.</li>
  *   <li>Kasus 2 Pak Joko: usaha MINUMAN_KERAS + draft lengkap (ajukan → DITOLAK otomatis VR-32).</li>
  *   <li>Kasus 3 Pak Hendra: plafon Rp300 jt sudah DIANALISIS (komite butuh 2 anggota + Kepala Cabang, VR-41).</li>
- *   <li>Kasus 4 Bu Ani: pembiayaan cair 70 hari lalu tanpa setoran (pemantauan → BERMASALAH, AC-12).</li>
+ *   <li>Kasus 4 Bu Ani: pembiayaan cair 50 hari lalu tanpa setoran (pemantauan → BERMASALAH, AC-12).</li>
  * </ul>
  * Setelah {@link #muat}, Main sebaiknya memanggil {@code PemantauanService.perbaruiKolektibilitas()}.
  */
@@ -73,8 +73,11 @@ public final class DataDemo {
             "kacab", "kacab123",
             "admin", "admin123");
 
-    /** Umur pembiayaan Bu Ani saat aplikasi dibuka; jatuh tempo pertama sudah lewat ±40 hari (Kol 2). */
-    private static final Duration UMUR_PEMBIAYAAN_ANI = Duration.ofDays(70);
+    /**
+     * Umur pembiayaan Bu Ani saat aplikasi dibuka: hanya jatuh tempo pertama yang lewat (±20 hari, Kol 2), jatuh
+     * tempo kedua belum tiba, sehingga satu setoran memulihkan status ke AKTIF (naskah demo 4.2).
+     */
+    private static final Duration UMUR_PEMBIAYAAN_ANI = Duration.ofDays(50);
 
     private final PenggunaRepository penggunaRepo;
     private final PengajuanRepository pengajuanRepo;

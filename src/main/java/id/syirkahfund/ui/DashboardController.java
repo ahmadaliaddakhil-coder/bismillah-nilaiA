@@ -1,5 +1,7 @@
 package id.syirkahfund.ui;
 
+import id.syirkahfund.domain.common.DomainException;
+import id.syirkahfund.domain.pembiayaan.Pembiayaan;
 import id.syirkahfund.domain.pengajuan.Pengajuan;
 import id.syirkahfund.domain.pengguna.Pengguna;
 import id.syirkahfund.domain.pengguna.Peran;
@@ -18,12 +20,13 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Dashboard utama berbasis peran (Nasabah, Account Officer, Komite, Admin) dengan tata letak Bento Grid.
- * Controller tipis: mengambil data dari service (atau fallback {@link SesiSementara} bila service masih TODO)
- * dan merender ke komponen UI tanpa logika bisnis.
+ * Controller tipis: mengambil data dari service dan merender ke komponen UI tanpa logika bisnis.
  */
 public class DashboardController implements LayarController {
 
@@ -180,12 +183,7 @@ public class DashboardController implements LayarController {
     }
 
     private Pengguna ambilPenggunaAktif() {
-        try {
-            Pengguna p = services.authService().getPenggunaAktif();
-            return p != null ? p : SesiSementara.getPenggunaAktif();
-        } catch (UnsupportedOperationException e) {
-            return SesiSementara.getPenggunaAktif();
-        }
+        return services.authService().getPenggunaAktif();
     }
 
     private void renderHeaderPengguna() {
@@ -230,20 +228,24 @@ public class DashboardController implements LayarController {
                         () -> sceneManager.tampilkan("form-nasabah-usaha.fxml")));
                 navContainer.getChildren().add(buatTombolNav("Ajukan Pembiayaan (Form 3-4)", false,
                         () -> sceneManager.tampilkan("form-pengajuan-jaminan.fxml")));
+                navContainer.getChildren().add(buatTombolNav("Akad Saya (Tanda Tangan)", false,
+                        () -> sceneManager.tampilkan("akad-pencairan.fxml")));
                 navContainer.getChildren().add(buatTombolNav("Laporan & Setoran (Form 7-8)", false,
-                        () -> tampilkanInfoForm("TOLERAN-46", "Form Laporan Usaha Bulanan & Setoran akan dibuka pada tahap TOLERAN-46.")));
+                        () -> sceneManager.tampilkan("pembiayaan.fxml")));
             }
             case ACCOUNT_OFFICER -> {
                 navContainer.getChildren().add(buatTombolNav("Verifikasi & Analisis (Form 5)", false,
                         () -> sceneManager.tampilkan("form-analisis-ao.fxml")));
-                navContainer.getChildren().add(buatTombolNav("Input Laporan / Setoran", false,
-                        () -> tampilkanInfoForm("TOLERAN-46", "Form input laporan & setoran atas nama nasabah akan dibuka pada tahap TOLERAN-46.")));
+                navContainer.getChildren().add(buatTombolNav("Pemantauan, Laporan & Setoran", false,
+                        () -> sceneManager.tampilkan("pembiayaan.fxml")));
             }
             case KOMITE -> navContainer.getChildren().add(buatTombolNav("Keputusan Komite (Form 6)", false,
                     () -> sceneManager.tampilkan("form-keputusan-komite.fxml")));
             case ADMIN -> {
                 navContainer.getChildren().add(buatTombolNav("Akad & Pencairan", false,
-                        () -> tampilkanInfoForm("TOLERAN-48", "Modul Pembuatan Akad, Tanda Tangan & Pencairan akan diintegrasikan pada tahap TOLERAN-48.")));
+                        () -> sceneManager.tampilkan("akad-pencairan.fxml")));
+                navContainer.getChildren().add(buatTombolNav("Pemantauan Pembiayaan", false,
+                        () -> sceneManager.tampilkan("pembiayaan.fxml")));
                 navContainer.getChildren().add(buatTombolNav("Catatan Kerugian (Form 9)", false,
                         () -> tampilkanInfoForm("TOLERAN-51", "Form Catatan Kerugian & Keputusan Kelalaian akan dibuka pada tahap TOLERAN-51.")));
             }
@@ -261,16 +263,25 @@ public class DashboardController implements LayarController {
     }
 
     private void muatDataDashboard() {
-        List<BarisRingkasanPembiayaan> baris;
+        List<BarisRingkasanPembiayaan> baris = new ArrayList<>();
         try {
-            baris = switch (penggunaAktif.getPeran()) {
-                case NASABAH -> konversiPengajuan(services.pengajuanService().milikSaya());
-                case ACCOUNT_OFFICER -> konversiPengajuan(services.analisisService().antreanAo());
-                case KOMITE -> konversiPengajuan(services.keputusanService().antreanKomite());
-                case ADMIN -> SesiSementara.dataDummyUntukPeran(Peran.ADMIN);
-            };
-        } catch (UnsupportedOperationException stubEx) {
-            baris = SesiSementara.dataDummyUntukPeran(penggunaAktif.getPeran());
+            switch (penggunaAktif.getPeran()) {
+                case NASABAH -> {
+                    baris.addAll(konversiPengajuan(services.pengajuanService().milikSaya()));
+                    baris.addAll(konversiPembiayaan(services.akadService().daftarPembiayaan()));
+                }
+                case ACCOUNT_OFFICER -> {
+                    baris.addAll(konversiPengajuan(services.analisisService().antreanAo()));
+                    baris.addAll(konversiPembiayaan(services.akadService().daftarPembiayaan()));
+                }
+                case KOMITE -> baris.addAll(konversiPengajuan(services.keputusanService().antreanKomite()));
+                case ADMIN -> {
+                    baris.addAll(konversiPengajuan(services.akadService().pengajuanSiapAkad()));
+                    baris.addAll(konversiPembiayaan(services.akadService().daftarPembiayaan()));
+                }
+            }
+        } catch (DomainException e) {
+            validationPanel.tampilkanException(e);
         }
 
         summaryTable.setItems(FXCollections.observableArrayList(baris));
@@ -279,6 +290,30 @@ public class DashboardController implements LayarController {
         } else {
             renderBarisTerpilih(null);
         }
+    }
+
+    private List<BarisRingkasanPembiayaan> konversiPembiayaan(List<Pembiayaan> daftar) {
+        LocalDate hariIni = LocalDate.now(services.clock());
+        return daftar.stream()
+                .map(p -> {
+                    Pengajuan asal = p.getAkad().getPengajuan();
+                    return new BarisRingkasanPembiayaan(
+                            p.getAkad().getNomor(),
+                            asal.getNasabah().getNama() + " — " + asal.getUsaha().getNama(),
+                            p.getJenisAkad().name(),
+                            p.getModalBank().format(),
+                            p.getAkad().getTenorBulan() + " bln",
+                            p.getStatus().name(),
+                            p.getMetode().getNama() + " • Nisbah bank:nasabah " + p.getNisbah(),
+                            p.getSisaPokok().format(),
+                            "Sisa pokok dari modal bank " + p.getModalBank().format(),
+                            "Kol " + p.kolektibilitas(hariIni).getKode(),
+                            "Tunggakan " + p.hariTunggakan(hariIni) + " hari",
+                            "Pembiayaan " + p.getStatus().name() + ", kolektibilitas "
+                                    + p.kolektibilitas(hariIni).name().replace('_', ' ') + "."
+                    );
+                })
+                .toList();
     }
 
     private List<BarisRingkasanPembiayaan> konversiPengajuan(List<Pengajuan> daftar) {
@@ -391,8 +426,7 @@ public class DashboardController implements LayarController {
             case NASABAH -> sceneManager.tampilkan("form-pengajuan-jaminan.fxml");
             case ACCOUNT_OFFICER -> sceneManager.tampilkan("form-analisis-ao.fxml");
             case KOMITE -> sceneManager.tampilkan("form-keputusan-komite.fxml");
-            case ADMIN -> tampilkanInfoForm("TOLERAN-48",
-                    "Modul Akad & Pencairan Pembiayaan akan diintegrasikan pada tahap TOLERAN-48.");
+            case ADMIN -> sceneManager.tampilkan("akad-pencairan.fxml");
         }
     }
 
@@ -403,11 +437,7 @@ public class DashboardController implements LayarController {
 
     @FXML
     private void handleLogout() {
-        try {
-            services.authService().logout();
-        } catch (UnsupportedOperationException ignored) {
-            // Abaikan bila AuthService masih stub TODO.
-        }
+        services.authService().logout();
         SesiSementara.logout();
         sceneManager.tampilkan("login.fxml");
     }

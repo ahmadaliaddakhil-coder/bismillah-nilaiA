@@ -40,7 +40,7 @@
         <VBox spacing="12">
             <VBox spacing="6">
                 <Label text="Username" styleClass="form-label"/>
-                <TextField fx:id="usernameField" promptText="Contoh: siti, ao, komite, admin"/>
+                <TextField fx:id="usernameField" promptText="Contoh: siti, rina, budi, admin"/>
             </VBox>
 
             <VBox spacing="6">
@@ -56,7 +56,7 @@
         <Separator/>
 
         <VBox spacing="10">
-            <Label text="Akses Cepat Akun Demo (Sandi: demo123)" styleClass="helper-text"/>
+            <Label text="Akses Cepat Akun Demo (isi otomatis username &amp; sandi)" styleClass="helper-text"/>
             <GridPane hgap="8" vgap="8">
                 <columnConstraints>
                     <ColumnConstraints percentWidth="50"/>
@@ -64,13 +64,17 @@
                 </columnConstraints>
                 <Button text="Nasabah (Bu Siti)" styleClass="btn-secondary" maxWidth="Infinity"
                         onAction="#isiAkunNasabah" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
-                <Button text="Account Officer" styleClass="btn-secondary" maxWidth="Infinity"
+                <Button text="Account Officer (Rina)" styleClass="btn-secondary" maxWidth="Infinity"
                         onAction="#isiAkunAo" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
-                <Button text="Anggota Komite" styleClass="btn-secondary" maxWidth="Infinity"
+                <Button text="Komite (Budi)" styleClass="btn-secondary" maxWidth="Infinity"
                         onAction="#isiAkunKomite" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                <Button text="Kepala Cabang" styleClass="btn-secondary" maxWidth="Infinity"
+                        onAction="#isiAkunKepalaCabang" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
                 <Button text="Admin Bank" styleClass="btn-secondary" maxWidth="Infinity"
-                        onAction="#isiAkunAdmin" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                        onAction="#isiAkunAdmin" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
             </GridPane>
+            <Button text="Daftar Nasabah Baru (Form 1, tanpa login)" styleClass="btn-secondary"
+                    maxWidth="Infinity" onAction="#handleDaftarNasabah"/>
         </VBox>
     </VBox>
 </StackPane>

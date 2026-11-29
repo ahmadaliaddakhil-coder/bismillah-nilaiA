@@ -14,6 +14,7 @@ import id.syirkahfund.service.AkadService;
 import id.syirkahfund.service.AnalisisService;
 import id.syirkahfund.service.AuthService;
 import id.syirkahfund.service.BagiHasilService;
+import id.syirkahfund.service.DataDemo;
 import id.syirkahfund.service.KeputusanService;
 import id.syirkahfund.service.KonteksFactory;
 import id.syirkahfund.service.NasabahService;
@@ -26,7 +27,6 @@ import javafx.application.Application;
 import javafx.stage.Stage;
 
 import java.time.Clock;
-import java.util.List;
 
 /**
  * Titik masuk aplikasi JavaFX SyirkahFund; merakit repository dan service sekali
@@ -42,7 +42,7 @@ public class Main extends Application {
         PengajuanRepository pengajuanRepo = new InMemoryPengajuanRepository();
         PembiayaanRepository pembiayaanRepo = new InMemoryPembiayaanRepository();
 
-        MatriksWewenang matriks = buatMatriksWewenang();
+        MatriksWewenang matriks = MatriksWewenang.standar();
         KatalogAturan katalog = new KatalogAturan();
         PembiayaanFactory pembiayaanFactory = new PembiayaanFactory(clock);
         DanaSosial danaSosial = new DanaSosial();
@@ -51,6 +51,11 @@ public class Main extends Application {
         KonteksFactory konteksFactory = new KonteksFactory(
                 authService, matriks, pengajuanRepo, pembiayaanRepo, clock
         );
+
+        // Data demo (TOLERAN-47) + pemantauan awal, sebelum layar login tampil.
+        new DataDemo(penggunaRepo, pengajuanRepo, pembiayaanRepo, clock).muat();
+        PemantauanService pemantauanService = new PemantauanService(pembiayaanRepo, katalog, konteksFactory, clock);
+        pemantauanService.perbaruiKolektibilitas();
 
         AppServices services = new AppServices(
                 authService,
@@ -62,7 +67,7 @@ public class Main extends Application {
                         konteksFactory, clock),
                 new BagiHasilService(pembiayaanRepo, authService, katalog, konteksFactory, clock),
                 new PembayaranService(pembiayaanRepo, authService, katalog, konteksFactory, danaSosial, clock),
-                new PemantauanService(pembiayaanRepo, katalog, konteksFactory, clock),
+                pemantauanService,
                 clock
         );
 
@@ -72,15 +77,6 @@ public class Main extends Application {
         stage.setMinHeight(640);
         sceneManager.tampilkan("login.fxml");
         stage.show();
-    }
-
-    private static MatriksWewenang buatMatriksWewenang() {
-        try {
-            return MatriksWewenang.standar();
-        } catch (UnsupportedOperationException e) {
-            // Fallback sementara bila MatriksWewenang.standar() (TOLERAN-23) belum diimplementasi.
-            return new MatriksWewenang(List.of());
-        }
     }
 
     public static void main(String[] args) {

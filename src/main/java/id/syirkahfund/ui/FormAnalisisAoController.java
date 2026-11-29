@@ -2,7 +2,6 @@ package id.syirkahfund.ui;
 
 import id.syirkahfund.domain.bagihasil.JenisMetodeBagiHasil;
 import id.syirkahfund.domain.common.DomainException;
-import id.syirkahfund.domain.common.Money;
 import id.syirkahfund.domain.common.Nisbah;
 import id.syirkahfund.domain.pengajuan.HasilAnalisis;
 import id.syirkahfund.domain.pengajuan.HasilVerifikasi;
@@ -10,11 +9,8 @@ import id.syirkahfund.domain.pengajuan.Pengajuan;
 import id.syirkahfund.domain.pengajuan.Skor5C;
 import id.syirkahfund.domain.pengguna.AccountOfficer;
 import id.syirkahfund.domain.pengguna.Pengguna;
-import id.syirkahfund.domain.pengguna.Peran;
 import id.syirkahfund.domain.validasi.HasilValidasi;
-import id.syirkahfund.domain.validasi.LevelValidasi;
 import id.syirkahfund.domain.validasi.Pelanggaran;
-import id.syirkahfund.domain.validasi.TingkatKeparahan;
 import id.syirkahfund.ui.SesiSementara.BarisRingkasanPembiayaan;
 import id.syirkahfund.ui.komponen.MoneyField;
 import id.syirkahfund.ui.komponen.PercentField;
@@ -110,16 +106,11 @@ public class FormAnalisisAoController implements LayarController {
     }
 
     private Pengguna ambilPenggunaAktif() {
-        try {
-            Pengguna p = services.authService().getPenggunaAktif();
-            return p != null ? p : SesiSementara.getPenggunaAktif();
-        } catch (UnsupportedOperationException e) {
-            return SesiSementara.getPenggunaAktif();
-        }
+        return services.authService().getPenggunaAktif();
     }
 
     private void muatAntreanAo() {
-        List<BarisRingkasanPembiayaan> daftar;
+        List<BarisRingkasanPembiayaan> daftar = List.of();
         try {
             List<Pengajuan> antrean = services.analisisService().antreanAo();
             daftar = antrean.stream()
@@ -138,8 +129,8 @@ public class FormAnalisisAoController implements LayarController {
                             "Tujuan: " + p.getTujuan().name()
                     ))
                     .toList();
-        } catch (UnsupportedOperationException stubEx) {
-            daftar = SesiSementara.dataDummyUntukPeran(Peran.ACCOUNT_OFFICER);
+        } catch (DomainException domainEx) {
+            validationPanel.tampilkanException(domainEx);
         }
 
         antreanCombo.setItems(FXCollections.observableArrayList(daftar));
@@ -208,9 +199,6 @@ public class FormAnalisisAoController implements LayarController {
             services.analisisService().verifikasi(terpilih.kode(), hasilVerifikasi);
             validationPanel.tampilkanInfo("Verifikasi Tersimpan",
                     "Pengajuan " + terpilih.kode() + " berhasil diverifikasi.");
-        } catch (UnsupportedOperationException stubEx) {
-            validationPanel.tampilkanInfo("Simulasi Verifikasi • Menunggu TOLERAN-40",
-                    "HasilVerifikasi untuk " + terpilih.kode() + " siap disimpan ke AnalisisService.");
         } catch (DomainException domainEx) {
             validationPanel.tampilkanException(domainEx);
         }
@@ -229,9 +217,6 @@ public class FormAnalisisAoController implements LayarController {
             services.analisisService().kembalikanKeDraft(terpilih.kode(), catatan);
             validationPanel.tampilkanInfo("Dikembalikan ke Draft",
                     "Pengajuan " + terpilih.kode() + " dikembalikan ke nasabah untuk dilengkapi.");
-        } catch (UnsupportedOperationException stubEx) {
-            validationPanel.tampilkanInfo("Simulasi Revisi • Menunggu TOLERAN-40",
-                    "Permintaan revisi untuk " + terpilih.kode() + " siap dikirim ke AnalisisService.");
         } catch (DomainException domainEx) {
             validationPanel.tampilkanException(domainEx);
         }
@@ -263,8 +248,6 @@ public class FormAnalisisAoController implements LayarController {
             } else {
                 validationPanel.tampilkanHasil(hasil);
             }
-        } catch (UnsupportedOperationException stubEx) {
-            validationPanel.tampilkanHasil(contohWarningAnalisisBuSiti());
         } catch (DomainException domainEx) {
             validationPanel.tampilkanException(domainEx);
         }
@@ -287,9 +270,6 @@ public class FormAnalisisAoController implements LayarController {
             } else {
                 validationPanel.tampilkanHasil(hasil);
             }
-        } catch (UnsupportedOperationException stubEx) {
-            validationPanel.tampilkanInfo("Simulasi Kirim Komite • Menunggu TOLERAN-40",
-                    "Pengajuan " + terpilih.kode() + " siap diteruskan ke Komite setelah validasi VR-42 di AnalisisService.");
         } catch (DomainException domainEx) {
             validationPanel.tampilkanException(domainEx);
         }
@@ -302,8 +282,6 @@ public class FormAnalisisAoController implements LayarController {
         }
         try {
             services.analisisService().beriJustifikasi(terpilih.kode(), pelanggaran.getKodeAturan(), teks);
-        } catch (UnsupportedOperationException ignored) {
-            // Pada mode simulasi, ValidationPanel tetap menampilkan status justifikasi tersimpan.
         } catch (DomainException domainEx) {
             validationPanel.tampilkanException(domainEx);
         }
@@ -325,44 +303,18 @@ public class FormAnalisisAoController implements LayarController {
 
         return new HasilAnalisis(
                 ao,
-                keMoneyAman(labaTerverifikasiField),
+                labaTerverifikasiField.getMoney(),
                 skor,
-                keMoneyAman(plafonUsulanField),
+                plafonUsulanField.getMoney(),
                 nisbah,
                 metodeCombo.getValue()
         );
-    }
-
-    private static HasilValidasi contohWarningAnalisisBuSiti() {
-        return new HasilValidasi(List.of(
-                new Pelanggaran(
-                        "VR-24",
-                        LevelValidasi.L3_KELAYAKAN,
-                        TingkatKeparahan.WARNING,
-                        "rasioAngsuran",
-                        "Rasio angsuran 40,5% di atas batas normal 40%; wajib justifikasi AO."
-                ),
-                new Pelanggaran(
-                        "VR-25",
-                        LevelValidasi.L3_KELAYAKAN,
-                        TingkatKeparahan.WARNING,
-                        "coverageJaminan",
-                        "Coverage jaminan 90% di bawah batas normal 100%; wajib justifikasi AO."
-                )
-        ));
     }
 
     private AccountOfficer pastikanAo() {
         return penggunaAktif instanceof AccountOfficer ao ? ao : null;
     }
 
-    private static Money keMoneyAman(MoneyField field) {
-        try {
-            return field.getMoney();
-        } catch (UnsupportedOperationException e) {
-            return Money.NOL;
-        }
-    }
 
     @FXML
     private void handleKembali() {

@@ -1,6 +1,9 @@
 package id.syirkahfund.service;
 
+import id.syirkahfund.domain.common.Money;
+import id.syirkahfund.domain.pembiayaan.JadwalSetoran;
 import id.syirkahfund.domain.pembiayaan.Pembiayaan;
+import id.syirkahfund.domain.pembiayaan.Setoran;
 import id.syirkahfund.domain.pembiayaan.StatusPembiayaan;
 import id.syirkahfund.domain.pengajuan.HasilKeputusan;
 import id.syirkahfund.domain.pengajuan.KeputusanKomite;
@@ -14,6 +17,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
 
@@ -98,5 +102,16 @@ class DataDemoTest {
         assertEquals(2, ani.kolektibilitas(LocalDate.now(app.jam)).getKode());
         assertEquals(List.of("VR-45"), app.pemantauan.daftarPeringatan().stream()
                 .map(Pelanggaran::getKodeAturan).toList());
+    }
+
+    @Test
+    void kasus4BuAniBayarAngsuranPertamaKembaliAktif() {
+        Pembiayaan ani = app.pembiayaanRepo.cariAktif().get(0);
+        app.auth.login("ani", "ani123");
+        JadwalSetoran pertama = ani.getJadwal().get(0);
+        app.pembayaran.bayar(ani.getId(), new Setoran(LocalDate.now(app.jam), YearMonth.from(pertama.getJatuhTempo()),
+                pertama.getPokok(), Money.NOL, Money.NOL, "TRF-ANI-1"));
+        assertEquals(StatusPembiayaan.AKTIF, ani.getStatus());
+        assertEquals(0, ani.hariTunggakan(LocalDate.now(app.jam)));
     }
 }

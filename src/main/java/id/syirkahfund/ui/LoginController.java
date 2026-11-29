@@ -7,8 +7,6 @@ import javafx.fxml.FXML;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 
-import java.util.Optional;
-
 /**
  * Controller layar masuk (Login). Hanya menangani input tampilan, memanggil {@code AuthService},
  * dan menavigasi ke dashboard sesuai peran.
@@ -49,38 +47,44 @@ public class LoginController implements LayarController {
             Pengguna pengguna = services.authService().login(username, password);
             SesiSementara.setPenggunaAktif(pengguna);
             sceneManager.tampilkan("dashboard.fxml");
-        } catch (UnsupportedOperationException stubEx) {
-            // Fallback sementara hingga AuthService (TOLERAN-39) selesai diimplementasi.
-            Optional<Pengguna> demo = SesiSementara.loginDemo(username, password);
-            if (demo.isPresent()) {
-                sceneManager.tampilkan("dashboard.fxml");
-            } else {
-                validationPanel.tampilkanError("AUTH-DEMO",
-                        "Username atau kata sandi tidak cocok. Gunakan akun demo di bawah (sandi: demo123).");
-            }
         } catch (DomainException domainEx) {
             validationPanel.tampilkanException(domainEx);
         }
     }
 
+    /** Form 1 tanpa login: pendaftaran nasabah baru (demo langkah 1.1, VR-09). */
+    @FXML
+    private void handleDaftarNasabah() {
+        services.authService().logout();
+        SesiSementara.logout();
+        sceneManager.tampilkan("form-nasabah-usaha.fxml");
+    }
+
+    // Akun demo sesuai DataDemo.AKUN (README → "Akun demo").
+
     @FXML
     private void isiAkunNasabah() {
-        isiKredensial("siti", "demo123");
+        isiKredensial("siti", "siti123");
     }
 
     @FXML
     private void isiAkunAo() {
-        isiKredensial("ao", "demo123");
+        isiKredensial("rina", "ao123");
     }
 
     @FXML
     private void isiAkunKomite() {
-        isiKredensial("komite", "demo123");
+        isiKredensial("budi", "komite123");
+    }
+
+    @FXML
+    private void isiAkunKepalaCabang() {
+        isiKredensial("kacab", "kacab123");
     }
 
     @FXML
     private void isiAkunAdmin() {
-        isiKredensial("admin", "demo123");
+        isiKredensial("admin", "admin123");
     }
 
     private void isiKredensial(String username, String password) {
