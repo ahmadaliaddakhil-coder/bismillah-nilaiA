@@ -1,23 +1,97 @@
 package id.syirkahfund.ui;
 
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.stage.Stage;
 
+import java.io.IOException;
+import java.net.URL;
 import java.util.Objects;
+import java.util.function.Consumer;
 
 /**
- * Navigasi antar-layar: memuat FXML dari {@code /fxml/} dan menampilkannya di Stage utama.
- * Dikerjakan di TOLERAN-27.
+ * Navigasi antar-layar: memuat FXML dari {@code /fxml/}, menyuntikkan {@link AppServices},
+ * menerapkan stylesheet terpusat {@code /css/style.css}, dan menampilkannya di Stage utama.
  */
 public class SceneManager {
 
+    private static final double LEBAR_DEFAULT = 1024;
+    private static final double TINGGI_DEFAULT = 700;
+    private static final String PATH_FXML = "/fxml/";
+    private static final String PATH_CSS = "/css/style.css";
+
     private final Stage stage;
+    private final AppServices services;
 
     public SceneManager(Stage stage) {
-        this.stage = Objects.requireNonNull(stage, "stage");
+        this(stage, null);
     }
 
-    /** @param namaFxml nama file di {@code src/main/resources/fxml/}, mis. "login.fxml" */
+    public SceneManager(Stage stage, AppServices services) {
+        this.stage = Objects.requireNonNull(stage, "stage");
+        this.services = services;
+    }
+
+    /**
+     * Memuat file FXML dari {@code src/main/resources/fxml/} dan menampilkannya di Stage utama.
+     *
+     * @param namaFxml nama file FXML, misalnya {@code "login.fxml"}
+     */
     public void tampilkan(String namaFxml) {
-        throw new UnsupportedOperationException("TODO TOLERAN-27");
+        tampilkan(namaFxml, null);
+    }
+
+    /**
+     * Memuat file FXML dan mengizinkan konfigurasi tambahan pada controller sebelum ditampilkan.
+     *
+     * @param namaFxml           nama file FXML di {@code /fxml/}
+     * @param pengaturController callback opsional untuk mengoper data ke controller
+     */
+    public void tampilkan(String namaFxml, Consumer<Object> pengaturController) {
+        Objects.requireNonNull(namaFxml, "namaFxml");
+        URL lokasiFxml = getClass().getResource(PATH_FXML + namaFxml);
+        if (lokasiFxml == null) {
+            throw new IllegalStateException("File FXML tidak ditemukan: " + PATH_FXML + namaFxml);
+        }
+
+        try {
+            FXMLLoader loader = new FXMLLoader(lokasiFxml);
+            Parent root = loader.load();
+
+            Object controller = loader.getController();
+            if (controller instanceof LayarController layar && services != null) {
+                layar.aturKonteks(this, services);
+            }
+            if (pengaturController != null && controller != null) {
+                pengaturController.accept(controller);
+            }
+
+            Scene sceneSaatIni = stage.getScene();
+            if (sceneSaatIni == null) {
+                Scene sceneBaru = new Scene(root, LEBAR_DEFAULT, TINGGI_DEFAULT);
+                terapkanStylesheet(sceneBaru);
+                stage.setScene(sceneBaru);
+            } else {
+                sceneSaatIni.setRoot(root);
+                terapkanStylesheet(sceneSaatIni);
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("Gagal memuat layar FXML: " + namaFxml, e);
+        }
+    }
+
+    private void terapkanStylesheet(Scene scene) {
+        URL lokasiCss = getClass().getResource(PATH_CSS);
+        if (lokasiCss != null) {
+            String cssExternal = lokasiCss.toExternalForm();
+            if (!scene.getStylesheets().contains(cssExternal)) {
+                scene.getStylesheets().add(cssExternal);
+            }
+        }
+    }
+
+    public AppServices getServices() {
+        return services;
     }
 }

@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import id.syirkahfund.ui.komponen.MoneyField?>
+<?import id.syirkahfund.ui.komponen.ValidationPanel?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Spinner?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="id.syirkahfund.ui.FormNasabahUsahaController">
+
+    <top>
+        <HBox styleClass="app-topbar" spacing="12" alignment="CENTER_LEFT">
+            <Region prefWidth="10" prefHeight="24"
+                    style="-fx-background-color: #0D6E4E; -fx-background-radius: 3;"/>
+            <Label text="SyirkahFund" style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #0F172A;"/>
+            <Label text="•" style="-fx-text-fill: #CBD5E1;"/>
+            <Label text="Form 1–2: Data Nasabah &amp; Usaha" styleClass="subtitle"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="userNameLabel" text="Nasabah" style="-fx-font-weight: bold; -fx-text-fill: #0F172A;"/>
+            <Button text="Kembali ke Beranda" styleClass="btn-secondary" onAction="#handleKembali"/>
+        </HBox>
+    </top>
+
+    <center>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
+            <VBox spacing="18">
+                <padding>
+                    <Insets top="22" right="28" bottom="28" left="28"/>
+                </padding>
+
+                <HBox alignment="CENTER_LEFT" spacing="12">
+                    <VBox spacing="4" HBox.hgrow="ALWAYS">
+                        <Label text="Profil Nasabah &amp; Data Usaha" styleClass="page-title"/>
+                        <Label text="Lengkapi identitas KTP (Form 1) dan informasi usaha produktif (Form 2) sebelum mengajukan pembiayaan."
+                               styleClass="subtitle" wrapText="true"/>
+                    </VBox>
+                    <Button text="Muat Contoh Bu Siti" styleClass="btn-secondary" onAction="#handleMuatContohBuSiti"/>
+                </HBox>
+
+                <ValidationPanel fx:id="validationPanel"/>
+
+                <!-- Form 1: Data Nasabah -->
+                <VBox styleClass="bento-card" spacing="14">
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Label text="Form 1 — Identitas &amp; Kontak Nasabah" styleClass="section-title"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label text="Validasi L1–L3 (NIK, Usia, Kontak)" styleClass="badge badge-info"/>
+                    </HBox>
+
+                    <GridPane hgap="16" vgap="12">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="50"/>
+                            <ColumnConstraints percentWidth="50"/>
+                        </columnConstraints>
+
+                        <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                            <Label text="NIK (16 digit angka) *" styleClass="form-label"/>
+                            <TextField fx:id="nikField" promptText="Contoh: 3273015403850002"/>
+                        </VBox>
+                        <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                            <Label text="Nama Lengkap Sesuai KTP *" styleClass="form-label"/>
+                            <TextField fx:id="namaField" promptText="Nama lengkap (3–100 karakter)"/>
+                        </VBox>
+
+                        <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                            <Label text="Tempat Lahir *" styleClass="form-label"/>
+                            <TextField fx:id="tempatLahirField" promptText="Contoh: Bandung"/>
+                        </VBox>
+                        <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                            <Label text="Tanggal Lahir *" styleClass="form-label"/>
+                            <DatePicker fx:id="tanggalLahirPicker" maxWidth="Infinity" promptText="Pilih tanggal lahir"/>
+                        </VBox>
+
+                        <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="2">
+                            <Label text="Jenis Kelamin *" styleClass="form-label"/>
+                            <ComboBox fx:id="jenisKelaminCombo" maxWidth="Infinity"/>
+                        </VBox>
+                        <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                            <Label text="Status Perkawinan *" styleClass="form-label"/>
+                            <ComboBox fx:id="statusPerkawinanCombo" maxWidth="Infinity"/>
+                        </VBox>
+
+                        <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="3">
+                            <Label text="Jumlah Tanggungan *" styleClass="form-label"/>
+                            <Spinner fx:id="tanggunganSpinner" editable="true" maxWidth="Infinity"/>
+                        </VBox>
+                        <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="3">
+                            <Label text="Nomor HP (08... / +628...) *" styleClass="form-label"/>
+                            <TextField fx:id="teleponField" promptText="Contoh: 081234567890"/>
+                        </VBox>
+
+                        <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="4">
+                            <Label text="Email (Opsional)" styleClass="form-label"/>
+                            <TextField fx:id="emailField" promptText="nama@domain.id"/>
+                        </VBox>
+                        <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="4">
+                            <Label text="NPWP (Wajib jika plafon &gt; Rp50 juta)" styleClass="form-label"/>
+                            <TextField fx:id="npwpField" promptText="15 atau 16 digit (opsional)"/>
+                        </VBox>
+
+                        <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="5">
+                            <Label text="Alamat Sesuai KTP *" styleClass="form-label"/>
+                            <TextArea fx:id="alamatKtpArea" prefRowCount="2" wrapText="true"
+                                      promptText="Jalan, RT/RW, Kelurahan, Kota"/>
+                        </VBox>
+                        <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="5">
+                            <HBox alignment="CENTER_LEFT" spacing="10">
+                                <Label text="Alamat Domisili *" styleClass="form-label"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <CheckBox fx:id="samaDenganKtpCheck" text="Sama dengan KTP"
+                                          onAction="#handleSamaDenganKtp"/>
+                            </HBox>
+                            <TextArea fx:id="alamatDomisiliArea" prefRowCount="2" wrapText="true"
+                                      promptText="Alamat tempat tinggal saat ini"/>
+                        </VBox>
+                    </GridPane>
+
+                    <HBox alignment="CENTER_RIGHT" spacing="10">
+                        <Button text="Simpan Data Nasabah" styleClass="btn-primary" onAction="#handleSimpanNasabah"/>
+                    </HBox>
+                </VBox>
+
+                <!-- Form 2: Data Usaha -->
+                <VBox styleClass="bento-card" spacing="14">
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Label text="Form 2 — Data Usaha &amp; Kinerja Keuangan" styleClass="section-title"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label text="Screening Kehalalan &amp; Laba" styleClass="badge badge-success"/>
+                    </HBox>
+
+                    <GridPane hgap="16" vgap="12">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="50"/>
+                            <ColumnConstraints percentWidth="50"/>
+                        </columnConstraints>
+
+                        <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                            <Label text="Nama Usaha *" styleClass="form-label"/>
+                            <TextField fx:id="namaUsahaField" promptText="Contoh: Dapur Bu Siti"/>
+                        </VBox>
+                        <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                            <Label text="Kategori Usaha (Screening Halal VR-32) *" styleClass="form-label"/>
+                            <ComboBox fx:id="kategoriUsahaCombo" maxWidth="Infinity"/>
+                        </VBox>
+
+                        <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                            <Label text="Bentuk Badan Usaha *" styleClass="form-label"/>
+                            <ComboBox fx:id="bentukUsahaCombo" maxWidth="Infinity"/>
+                        </VBox>
+                        <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                            <Label text="NIB (Opsional, 13 digit)" styleClass="form-label"/>
+                            <TextField fx:id="nibField" promptText="13 digit Nomor Induk Berusaha"/>
+                        </VBox>
+
+                        <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="2">
+                            <Label text="Tanggal Mulai Berdiri *" styleClass="form-label"/>
+                            <DatePicker fx:id="tanggalMulaiPicker" maxWidth="Infinity" promptText="Tanggal usaha mulai beroperasi"/>
+                        </VBox>
+                        <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                            <Label text="Jumlah Karyawan *" styleClass="form-label"/>
+                            <Spinner fx:id="karyawanSpinner" editable="true" maxWidth="Infinity"/>
+                        </VBox>
+
+                        <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="3">
+                            <Label text="Status Tempat Usaha *" styleClass="form-label"/>
+                            <ComboBox fx:id="statusTempatCombo" maxWidth="Infinity" onAction="#handleUbahStatusTempat"/>
+                        </VBox>
+                        <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="3">
+                            <Label text="Tanggal Akhir Sewa (Aktif jika Sewa)" styleClass="form-label"/>
+                            <DatePicker fx:id="tanggalAkhirSewaPicker" maxWidth="Infinity"
+                                        promptText="Wajib diisi jika status SEWA"/>
+                        </VBox>
+                    </GridPane>
+
+                    <GridPane hgap="16" vgap="12">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="33.33"/>
+                            <ColumnConstraints percentWidth="33.33"/>
+                            <ColumnConstraints percentWidth="33.34"/>
+                        </columnConstraints>
+
+                        <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                            <Label text="Pendapatan Rata-rata / Bulan *" styleClass="form-label"/>
+                            <MoneyField fx:id="pendapatanField"/>
+                        </VBox>
+                        <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                            <Label text="HPP Rata-rata / Bulan *" styleClass="form-label"/>
+                            <MoneyField fx:id="hppField"/>
+                        </VBox>
+                        <VBox spacing="5" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                            <Label text="Biaya Operasional / Bulan *" styleClass="form-label"/>
+                            <MoneyField fx:id="biayaOperasionalField"/>
+                        </VBox>
+                    </GridPane>
+
+                    <HBox alignment="CENTER_RIGHT" spacing="10">
+                        <Button text="Simpan Data Usaha" styleClass="btn-primary" onAction="#handleSimpanUsaha"/>
+                    </HBox>
+                </VBox>
+            </VBox>
+        </ScrollPane>
+    </center>
+</BorderPane>
