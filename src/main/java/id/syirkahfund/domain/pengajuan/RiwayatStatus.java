@@ -7,7 +7,6 @@ import java.util.Objects;
 
 /**
  * Catatan satu perpindahan status (generik, dipakai Pengajuan dan Pembiayaan) untuk jejak audit.
- * Dikerjakan di TOLERAN-29.
  *
  * @param <S> tipe enum status
  */

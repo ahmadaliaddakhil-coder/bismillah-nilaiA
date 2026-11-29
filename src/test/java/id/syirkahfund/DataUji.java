@@ -10,8 +10,13 @@ import id.syirkahfund.domain.nasabah.JenisJaminan;
 import id.syirkahfund.domain.nasabah.KategoriUsaha;
 import id.syirkahfund.domain.nasabah.StatusTempatUsaha;
 import id.syirkahfund.domain.nasabah.Usaha;
+import id.syirkahfund.domain.bagihasil.JenisMetodeBagiHasil;
+import id.syirkahfund.domain.common.Nisbah;
 import id.syirkahfund.domain.pembiayaan.JenisAkad;
+import id.syirkahfund.domain.pengajuan.HasilAnalisis;
+import id.syirkahfund.domain.pengajuan.HasilVerifikasi;
 import id.syirkahfund.domain.pengajuan.Pengajuan;
+import id.syirkahfund.domain.pengajuan.Skor5C;
 import id.syirkahfund.domain.pengajuan.RincianPenggunaanDana;
 import id.syirkahfund.domain.pengajuan.TujuanPenggunaan;
 import id.syirkahfund.domain.pengguna.AccountOfficer;
@@ -31,6 +36,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
 
 /** Data uji bersama: Clock tetap 27-11-2026 dan kasus "Dapur Bu Siti" (AGENTS.md bagian 10). */
 public final class DataUji {
@@ -89,7 +95,22 @@ public final class DataUji {
         return new Pengajuan(nasabah, usaha, JenisAkad.MUSYARAKAH, plafon, 24, tujuan,
                 List.of(new RincianPenggunaanDana("Peralatan dapur", plafon.kurang(renovasi)),
                         new RincianPenggunaanDana("Renovasi", renovasi)),
-                rp(20_000_000), "Tabungan pribadi", rp(45_000_000), List.of(jaminanSiti()));
+                rp(20_000_000), "Tabungan pribadi", rp(45_000_000), List.of(jaminanSiti()), JAM);
+    }
+
+    /** Skor 4/4/4/3/4 = 19. */
+    public static Skor5C skorSiti() {
+        return new Skor5C(4, 4, 4, 3, 4, Map.of("collateral", "BPKB mobil, coverage 90%"));
+    }
+
+    /** Laba terverifikasi 9,5 jt, plafon 60 jt, revenue sharing, nisbah bank 3%. */
+    public static HasilAnalisis analisisSiti(AccountOfficer ao) {
+        return new HasilAnalisis(ao, rp(9_500_000), skorSiti(), rp(60_000_000), Nisbah.bankPersen("3"),
+                JenisMetodeBagiHasil.REVENUE_SHARING);
+    }
+
+    public static HasilVerifikasi verifikasiLengkap(AccountOfficer ao) {
+        return new HasilVerifikasi(ao, HARI_INI, "Kunjungan ke warung: ramai, stok dan peralatan sesuai.", true);
     }
 
     public static AccountOfficer ao() {

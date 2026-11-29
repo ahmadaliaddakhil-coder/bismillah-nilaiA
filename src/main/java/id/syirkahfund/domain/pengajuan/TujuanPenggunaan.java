@@ -2,7 +2,6 @@ package id.syirkahfund.domain.pengajuan;
 
 /**
  * Tujuan penggunaan dana; hanya tujuan produktif yang boleh dibiayai (VR-33).
- * Dikerjakan di TOLERAN-29.
  */
 public enum TujuanPenggunaan {
     STOK_BARANG(true),
