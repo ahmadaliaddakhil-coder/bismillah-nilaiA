@@ -4,14 +4,13 @@ import id.syirkahfund.domain.common.Money;
 import id.syirkahfund.domain.pembiayaan.LaporanUsaha;
 
 /**
- * Revenue sharing (default): dasar bagi hasil = pendapatan pada laporan usaha.
- * Dikerjakan di TOLERAN-19.
+ * Revenue sharing (default): dasar bagi hasil = pendapatan pada laporan usaha (realisasi, bukan proyeksi).
  */
 public class RevenueSharing implements MetodeBagiHasil {
 
     @Override
     public Money hitungDasar(LaporanUsaha laporan) {
-        throw new UnsupportedOperationException("TODO TOLERAN-19");
+        return laporan.getPendapatan();
     }
 
     @Override
