@@ -1,6 +1,7 @@
 package id.syirkahfund.repository.inmemory;
 
 import id.syirkahfund.domain.pembiayaan.Pembiayaan;
+import id.syirkahfund.domain.pembiayaan.StatusPembiayaan;
 import id.syirkahfund.domain.pengguna.Nasabah;
 import id.syirkahfund.repository.PembiayaanRepository;
 
@@ -14,12 +15,13 @@ public class InMemoryPembiayaanRepository extends InMemoryRepository<Pembiayaan,
 
     @Override
     public List<Pembiayaan> cariByNasabah(Nasabah n) {
-        throw new UnsupportedOperationException("TODO TOLERAN-26");
+        return saring(p -> p.getAkad().getPengajuan().getNasabah().getId().equals(n.getId()));
     }
 
+    /** Pembiayaan yang belum ditutup: AKTIF atau BERMASALAH. */
     @Override
     public List<Pembiayaan> cariAktif() {
-        throw new UnsupportedOperationException("TODO TOLERAN-26");
+        return saring(p -> p.getStatus() == StatusPembiayaan.AKTIF || p.getStatus() == StatusPembiayaan.BERMASALAH);
     }
 
     @Override

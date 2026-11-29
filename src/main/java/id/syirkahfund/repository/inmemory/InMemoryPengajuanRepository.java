@@ -15,12 +15,12 @@ public class InMemoryPengajuanRepository extends InMemoryRepository<Pengajuan, S
 
     @Override
     public List<Pengajuan> cariByStatus(StatusPengajuan s) {
-        throw new UnsupportedOperationException("TODO TOLERAN-26");
+        return saring(p -> p.getStatus() == s);
     }
 
     @Override
     public List<Pengajuan> cariByNasabah(Nasabah n) {
-        throw new UnsupportedOperationException("TODO TOLERAN-26");
+        return saring(p -> p.getNasabah().getId().equals(n.getId()));
     }
 
     @Override
