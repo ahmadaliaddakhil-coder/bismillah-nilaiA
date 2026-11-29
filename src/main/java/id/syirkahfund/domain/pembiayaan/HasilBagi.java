@@ -7,7 +7,6 @@ import java.util.Objects;
 
 /**
  * Hasil pembagian keuntungan satu periode antara bank dan nasabah.
- * Dikerjakan di TOLERAN-21.
  */
 public class HasilBagi {
 
