@@ -2,12 +2,9 @@ package id.syirkahfund.ui;
 
 import id.syirkahfund.domain.common.DomainException;
 import id.syirkahfund.domain.common.Money;
-import id.syirkahfund.domain.nasabah.BentukUsaha;
 import id.syirkahfund.domain.nasabah.HubunganPemilik;
 import id.syirkahfund.domain.nasabah.Jaminan;
 import id.syirkahfund.domain.nasabah.JenisJaminan;
-import id.syirkahfund.domain.nasabah.KategoriUsaha;
-import id.syirkahfund.domain.nasabah.StatusTempatUsaha;
 import id.syirkahfund.domain.nasabah.Usaha;
 import id.syirkahfund.domain.pembiayaan.JenisAkad;
 import id.syirkahfund.domain.pengajuan.Pengajuan;
@@ -158,40 +155,18 @@ public class FormPengajuanJaminanController implements LayarController {
     }
 
     private Pengguna ambilPenggunaAktif() {
-        try {
-            Pengguna p = services.authService().getPenggunaAktif();
-            return p != null ? p : SesiSementara.getPenggunaAktif();
-        } catch (UnsupportedOperationException e) {
-            return SesiSementara.getPenggunaAktif();
-        }
+        return services.authService().getPenggunaAktif();
     }
 
     private void muatDaftarUsaha() {
-        List<Usaha> daftar = List.of();
-        if (penggunaAktif instanceof Nasabah nasabah) {
-            try {
-                daftar = nasabah.getDaftarUsaha();
-            } catch (UnsupportedOperationException ignored) {
-                daftar = List.of();
-            }
-        }
-        if (daftar.isEmpty()) {
-            daftar = List.of(new Usaha(
-                    "Dapur Bu Siti (Warung Makan Sunda)",
-                    KategoriUsaha.KULINER,
-                    BentukUsaha.PERORANGAN,
-                    "1234567890123",
-                    LocalDate.of(2024, 5, 1),
-                    StatusTempatUsaha.SEWA,
-                    LocalDate.of(2029, 12, 31),
-                    4,
-                    Money.NOL,
-                    Money.NOL,
-                    Money.NOL
-            ));
-        }
+        List<Usaha> daftar = penggunaAktif instanceof Nasabah nasabah ? nasabah.getDaftarUsaha() : List.of();
         usahaCombo.setItems(FXCollections.observableArrayList(daftar));
-        usahaCombo.getSelectionModel().selectFirst();
+        if (daftar.isEmpty()) {
+            validationPanel.tampilkanInfo("Belum Ada Usaha",
+                    "Isi Form 2 (Data Usaha) di menu Profil & Usaha sebelum mengajukan pembiayaan.");
+        } else {
+            usahaCombo.getSelectionModel().selectFirst();
+        }
     }
 
     @FXML
@@ -264,7 +239,7 @@ public class FormPengajuanJaminanController implements LayarController {
                 nomorDokumenField.getText().trim(),
                 atasNamaField.getText().trim(),
                 hubunganPemilikCombo.getValue(),
-                keMoneyAman(nilaiPasarField),
+                nilaiPasarField.getMoney(),
                 tanggalPenilaianPicker.getValue()
         );
         daftarJaminan.add(new BarisJaminan(jaminan, pasar, likuidasi));
@@ -345,7 +320,7 @@ public class FormPengajuanJaminanController implements LayarController {
 
         JenisAkad akad = mudharabahRadio.isSelected() ? JenisAkad.MUDHARABAH : JenisAkad.MUSYARAKAH;
         List<RincianPenggunaanDana> rincian = daftarRincian.stream()
-                .map(b -> new RincianPenggunaanDana(b.uraian(), keMoneyDariBigDecimal(b.nominal())))
+                .map(b -> new RincianPenggunaanDana(b.uraian(), Money.of(b.nominal())))
                 .toList();
         List<Jaminan> jaminan = daftarJaminan.stream()
                 .map(BarisJaminan::jaminan)
@@ -354,13 +329,13 @@ public class FormPengajuanJaminanController implements LayarController {
         FormPengajuan form = new FormPengajuan(
                 usahaCombo.getValue().getId(),
                 akad,
-                keMoneyAman(plafonField),
+                plafonField.getMoney(),
                 tenorSpinner.getValue(),
                 tujuanCombo.getValue(),
                 rincian,
-                akad == JenisAkad.MUDHARABAH ? Money.NOL : keMoneyAman(modalSendiriField),
+                akad == JenisAkad.MUDHARABAH ? Money.NOL : modalSendiriField.getMoney(),
                 kosong(sumberModalField.getText()) ? null : sumberModalField.getText().trim(),
-                keMoneyAman(proyeksiPendapatanField),
+                proyeksiPendapatanField.getMoney(),
                 jaminan
         );
 
@@ -378,31 +353,12 @@ public class FormPengajuanJaminanController implements LayarController {
             } else {
                 validationPanel.tampilkanHasil(hasil);
             }
-        } catch (UnsupportedOperationException stubEx) {
-            validationPanel.tampilkanInfo(
-                    ajukanLangsung ? "Simulasi Kirim Pengajuan • Menunggu TOLERAN-39" : "Simulasi Draft • Menunggu TOLERAN-39",
-                    "FormPengajuan (" + akad + ", plafon " + formatRupiah(plafonField.getNilaiBigDecimal())
-                            + ", " + rincian.size() + " rincian, " + jaminan.size() + " jaminan) siap dikirim ke PengajuanService.");
         } catch (DomainException domainEx) {
             validationPanel.tampilkanException(domainEx);
         }
     }
 
-    private static Money keMoneyAman(MoneyField field) {
-        try {
-            return field.getMoney();
-        } catch (UnsupportedOperationException e) {
-            return Money.NOL;
-        }
-    }
 
-    private static Money keMoneyDariBigDecimal(BigDecimal nilai) {
-        try {
-            return Money.of(nilai);
-        } catch (UnsupportedOperationException e) {
-            return Money.NOL;
-        }
-    }
 
     private static String formatRupiah(BigDecimal nilai) {
         return FORMAT_RUPIAH.format(nilai == null ? BigDecimal.ZERO : nilai);

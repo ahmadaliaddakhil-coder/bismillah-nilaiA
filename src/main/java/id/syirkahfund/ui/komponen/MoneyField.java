@@ -74,11 +74,7 @@ public class MoneyField extends TextField {
         return nilai;
     }
 
-    /**
-     * Mengambil nilai sebagai {@link Money}.
-     *
-     * @throws UnsupportedOperationException bila {@code Money.of(BigDecimal)} (TOLERAN-18) belum diimplementasi
-     */
+    /** Mengambil nilai sebagai {@link Money} (rupiah utuh). */
     public Money getMoney() {
         return Money.of(getNilaiBigDecimal());
     }

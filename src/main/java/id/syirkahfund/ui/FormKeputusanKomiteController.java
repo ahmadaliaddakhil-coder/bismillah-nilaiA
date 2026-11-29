@@ -9,7 +9,6 @@ import id.syirkahfund.domain.pengajuan.KeputusanKomite;
 import id.syirkahfund.domain.pengajuan.Pengajuan;
 import id.syirkahfund.domain.pengguna.AnggotaKomite;
 import id.syirkahfund.domain.pengguna.Pengguna;
-import id.syirkahfund.domain.pengguna.Peran;
 import id.syirkahfund.domain.validasi.HasilValidasi;
 import id.syirkahfund.domain.validasi.TingkatWewenang;
 import id.syirkahfund.ui.SesiSementara.BarisRingkasanPembiayaan;
@@ -126,16 +125,11 @@ public class FormKeputusanKomiteController implements LayarController {
     }
 
     private Pengguna ambilPenggunaAktif() {
-        try {
-            Pengguna p = services.authService().getPenggunaAktif();
-            return p != null ? p : SesiSementara.getPenggunaAktif();
-        } catch (UnsupportedOperationException e) {
-            return SesiSementara.getPenggunaAktif();
-        }
+        return services.authService().getPenggunaAktif();
     }
 
     private void muatAntreanKomite() {
-        List<BarisRingkasanPembiayaan> daftar;
+        List<BarisRingkasanPembiayaan> daftar = List.of();
         try {
             List<Pengajuan> antrean = services.keputusanService().antreanKomite();
             daftar = antrean.stream()
@@ -154,8 +148,8 @@ public class FormKeputusanKomiteController implements LayarController {
                             "Tujuan: " + p.getTujuan().name()
                     ))
                     .toList();
-        } catch (UnsupportedOperationException stubEx) {
-            daftar = SesiSementara.dataDummyUntukPeran(Peran.KOMITE);
+        } catch (DomainException domainEx) {
+            validationPanel.tampilkanException(domainEx);
         }
 
         antreanTable.setItems(FXCollections.observableArrayList(daftar));
@@ -191,8 +185,8 @@ public class FormKeputusanKomiteController implements LayarController {
                     ? "Wewenang Terpenuhi"
                     : "Kurang: " + kurang.getJumlahAnggota() + " Komite"
                     + (kurang.isPerluKepalaCabang() ? " + Kepala Cabang" : ""));
-        } catch (UnsupportedOperationException stubEx) {
-            wewenangBadge.setText(baris.infoBagiHasilAtauJatuhTempo());
+        } catch (DomainException domainEx) {
+            wewenangBadge.setText("Matriks Wewenang: -");
         }
     }
 
@@ -243,7 +237,7 @@ public class FormKeputusanKomiteController implements LayarController {
             return;
         }
 
-        Money plafonFinal = hasil == HasilKeputusan.SETUJU ? keMoneyAman(plafonFinalField) : null;
+        Money plafonFinal = hasil == HasilKeputusan.SETUJU ? plafonFinalField.getMoney() : null;
         Nisbah nisbahFinal = hasil == HasilKeputusan.SETUJU ? buatNisbahAman() : null;
         JenisMetodeBagiHasil metode = hasil == HasilKeputusan.SETUJU ? metodeFinalCombo.getValue() : null;
 
@@ -266,10 +260,6 @@ public class FormKeputusanKomiteController implements LayarController {
             } else {
                 validationPanel.tampilkanHasil(validasi);
             }
-        } catch (UnsupportedOperationException stubEx) {
-            validationPanel.tampilkanInfo("Simulasi Keputusan • Menunggu TOLERAN-40",
-                    "KeputusanKomite (" + hasil.name() + " oleh " + komite.getNama()
-                            + ") untuk " + terpilih.kode() + " siap diproses di KeputusanService.");
         } catch (DomainException domainEx) {
             validationPanel.tampilkanException(domainEx);
         }
@@ -291,13 +281,6 @@ public class FormKeputusanKomiteController implements LayarController {
         return new Nisbah(bank, nasabah);
     }
 
-    private static Money keMoneyAman(MoneyField field) {
-        try {
-            return field.getMoney();
-        } catch (UnsupportedOperationException e) {
-            return Money.NOL;
-        }
-    }
 
     @FXML
     private void handleKembali() {
