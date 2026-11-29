@@ -1,15 +1,18 @@
 package id.syirkahfund.domain.validasi;
 
+import id.syirkahfund.domain.bagihasil.JenisMetodeBagiHasil;
 import id.syirkahfund.domain.common.Money;
 import id.syirkahfund.domain.pembiayaan.JenisAkad;
 
 import java.math.BigDecimal;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.Objects;
 
 /**
  * Parameter kebijakan produk per jenis akad (AGENTS.md bagian 8); satu-satunya sumber angka batas aturan VR.
- * Semua rasio berupa pecahan BigDecimal scale 4 (40% = 0.4000).
- * Dikerjakan di TOLERAN-23.
+ * Semua rasio berupa pecahan BigDecimal scale 4 (40% = 0.4000). Angka ini kebijakan simulasi, bukan ketentuan
+ * regulator.
  */
 public final class KebijakanProduk {
 
@@ -22,6 +25,33 @@ public final class KebijakanProduk {
             Objects.requireNonNull(min, "min");
             Objects.requireNonNull(maks, "maks");
         }
+
+        /** min ≤ nilai ≤ maks. */
+        public boolean memuat(BigDecimal nilai) {
+            return nilai.compareTo(min) >= 0 && nilai.compareTo(maks) <= 0;
+        }
+    }
+
+    private static final Map<JenisAkad, KebijakanProduk> DAFTAR = new EnumMap<>(JenisAkad.class);
+
+    static {
+        Rentang nisbahRs = new Rentang(pecahan("0.02"), pecahan("0.20"));
+        Rentang nisbahPls = new Rentang(pecahan("0.20"), pecahan("0.60"));
+        DAFTAR.put(JenisAkad.MUDHARABAH, new KebijakanProduk(JenisAkad.MUDHARABAH,
+                Money.of(5_000_000), Money.of(250_000_000), 6, 24,
+                21, 18, 60, 24, 12,
+                pecahan("0.40"), pecahan("0.50"), pecahan("1.00"), pecahan("0.80"),
+                pecahan("3"), pecahan("5"), pecahan("0"),
+                nisbahRs, nisbahPls, Money.of(50_000_000), 12));
+        KebijakanProduk musyarakah = new KebijakanProduk(JenisAkad.MUSYARAKAH,
+                Money.of(10_000_000), Money.of(500_000_000), 6, 36,
+                21, 18, 60, 24, 12,
+                pecahan("0.40"), pecahan("0.50"), pecahan("1.00"), pecahan("0.80"),
+                pecahan("3"), pecahan("5"), pecahan("0.20"),
+                nisbahRs, nisbahPls, Money.of(50_000_000), 12);
+        DAFTAR.put(JenisAkad.MUSYARAKAH, musyarakah);
+        // Musyarakah mutanaqisah (opsional, TOLERAN-56) memakai parameter musyarakah.
+        DAFTAR.put(JenisAkad.MUSYARAKAH_MUTANAQISAH, musyarakah);
     }
 
     private final JenisAkad jenisAkad;
@@ -77,7 +107,16 @@ public final class KebijakanProduk {
 
     /** Kebijakan untuk jenis akad (angka dari tabel AGENTS.md bagian 8). */
     public static KebijakanProduk untuk(JenisAkad jenis) {
-        throw new UnsupportedOperationException("TODO TOLERAN-23");
+        return DAFTAR.get(Objects.requireNonNull(jenis, "jenis"));
+    }
+
+    private static BigDecimal pecahan(String nilai) {
+        return new BigDecimal(nilai).setScale(4);
+    }
+
+    /** Rentang nisbah bank sesuai metode bagi hasil (VR-35). */
+    public Rentang rentangNisbah(JenisMetodeBagiHasil metode) {
+        return metode == JenisMetodeBagiHasil.PROFIT_LOSS_SHARING ? rentangNisbahPls : rentangNisbahRs;
     }
 
     public JenisAkad getJenisAkad() {
