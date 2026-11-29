@@ -235,7 +235,7 @@ public class DashboardController implements LayarController {
             }
             case ACCOUNT_OFFICER -> {
                 navContainer.getChildren().add(buatTombolNav("Verifikasi & Analisis (Form 5)", false,
-                        () -> tampilkanInfoForm("TOLERAN-44", "Form Verifikasi & Analisis AO beserta justifikasi warning akan dibuka pada tahap TOLERAN-44.")));
+                        () -> sceneManager.tampilkan("form-analisis-ao.fxml")));
                 navContainer.getChildren().add(buatTombolNav("Input Laporan / Setoran", false,
                         () -> tampilkanInfoForm("TOLERAN-46", "Form input laporan & setoran atas nama nasabah akan dibuka pada tahap TOLERAN-46.")));
             }
@@ -389,8 +389,7 @@ public class DashboardController implements LayarController {
     private void handlePrimaryAction() {
         switch (penggunaAktif.getPeran()) {
             case NASABAH -> sceneManager.tampilkan("form-pengajuan-jaminan.fxml");
-            case ACCOUNT_OFFICER -> tampilkanInfoForm("TOLERAN-44",
-                    "Form Verifikasi & Analisis AO (Form 5) beserta justifikasi warning akan dibuka pada tahap TOLERAN-44.");
+            case ACCOUNT_OFFICER -> sceneManager.tampilkan("form-analisis-ao.fxml");
             case KOMITE -> tampilkanInfoForm("TOLERAN-45",
                     "Form Keputusan Komite & Matriks Wewenang (Form 6) akan dibuka pada tahap TOLERAN-45.");
             case ADMIN -> tampilkanInfoForm("TOLERAN-48",
