@@ -3,6 +3,7 @@ package id.syirkahfund.domain.pengguna;
 import id.syirkahfund.DataUji;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import java.time.LocalDate;
@@ -13,6 +14,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PenggunaTest {
@@ -58,6 +60,24 @@ class PenggunaTest {
     void setiapAksiPunyaMinimalSatuPeran(Aksi aksi) {
         assertTrue(List.of(DataUji.siti(), DataUji.ao(), DataUji.komite("x"), DataUji.admin()).stream()
                 .anyMatch(p -> p.bolehMelakukan(aksi)));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"abcde, false", "abcdef, true", "ab cde, true"})
+    void passwordBaruMinimalEnamKarakter(String password, boolean diterima) {
+        if (diterima) {
+            assertEquals(Pengguna.hashPassword(password), Pengguna.hashPasswordBaru(password));
+        } else {
+            IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                    () -> Pengguna.hashPasswordBaru(password));
+            assertTrue(e.getMessage().contains("minimal 6 karakter"), e.getMessage());
+        }
+    }
+
+    @Test
+    void passwordBaruKosongDitolak() {
+        assertThrows(IllegalArgumentException.class, () -> Pengguna.hashPasswordBaru(null));
+        assertThrows(IllegalArgumentException.class, () -> Pengguna.hashPasswordBaru(""));
     }
 
     @Test
