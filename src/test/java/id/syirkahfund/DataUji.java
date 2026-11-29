@@ -13,7 +13,10 @@ import id.syirkahfund.domain.nasabah.Usaha;
 import id.syirkahfund.domain.bagihasil.JenisMetodeBagiHasil;
 import id.syirkahfund.domain.common.Nisbah;
 import id.syirkahfund.domain.pembiayaan.JenisAkad;
+import id.syirkahfund.domain.pengajuan.Akad;
 import id.syirkahfund.domain.pengajuan.HasilAnalisis;
+import id.syirkahfund.domain.pengajuan.HasilKeputusan;
+import id.syirkahfund.domain.pengajuan.KeputusanKomite;
 import id.syirkahfund.domain.pengajuan.HasilVerifikasi;
 import id.syirkahfund.domain.pengajuan.Pengajuan;
 import id.syirkahfund.domain.pengajuan.Skor5C;
@@ -27,6 +30,7 @@ import id.syirkahfund.domain.pengguna.JenisKelamin;
 import id.syirkahfund.domain.pengguna.Nasabah;
 import id.syirkahfund.domain.pengguna.Pengguna;
 import id.syirkahfund.domain.pengguna.StatusPerkawinan;
+import id.syirkahfund.domain.validasi.HasilValidasi;
 import id.syirkahfund.domain.validasi.KonteksValidasi;
 import id.syirkahfund.domain.validasi.MatriksWewenang;
 import id.syirkahfund.repository.inmemory.InMemoryPembiayaanRepository;
@@ -111,6 +115,30 @@ public final class DataUji {
 
     public static HasilVerifikasi verifikasiLengkap(AccountOfficer ao) {
         return new HasilVerifikasi(ao, HARI_INI, "Kunjungan ke warung: ramai, stok dan peralatan sesuai.", true);
+    }
+
+    /** Pengajuan Bu Siti yang sudah melewati verifikasi, analisis (tanpa pelanggaran), dan satu persetujuan. */
+    public static Pengajuan pengajuanDisetujui() {
+        Nasabah siti = siti();
+        AccountOfficer ao = ao();
+        Pengajuan p = pengajuanSiti(siti, usahaSiti());
+        p.ajukan(siti);
+        p.catatVerifikasi(verifikasiLengkap(ao));
+        HasilAnalisis a = analisisSiti(ao);
+        a.catatHasilValidasi(HasilValidasi.lulus());
+        p.catatAnalisis(a);
+        p.tambahKeputusan(new KeputusanKomite(komite("budi"), HARI_INI.atTime(10, 0), HasilKeputusan.SETUJU,
+                null, null, null, "Disetujui sesuai usulan AO."), MatriksWewenang.standar());
+        return p;
+    }
+
+    /** Akad sah (sudah ditandatangani kedua pihak pada HARI_INI) dengan parameter bebas. */
+    public static Akad akadSah(JenisAkad jenis, Money plafon, Money modalNasabah, Nisbah nisbah,
+                               JenisMetodeBagiHasil metode, int tenor) {
+        Akad akad = new Akad("AKD-UJI", pengajuanDisetujui(), jenis, plafon, modalNasabah, nisbah, metode, tenor);
+        akad.tandaTanganNasabah(HARI_INI);
+        akad.tandaTanganBank(HARI_INI);
+        return akad;
     }
 
     public static AccountOfficer ao() {

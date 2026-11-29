@@ -6,6 +6,7 @@ import id.syirkahfund.domain.common.Nisbah;
 import id.syirkahfund.domain.pengajuan.Akad;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 
 /**
  * Musyarakah menurun: setiap setoran pokok mengalihkan porsi modal bank ke nasabah. Opsional (nice-to-have).
@@ -14,8 +15,8 @@ import java.math.BigDecimal;
 public class PembiayaanMusyarakahMutanaqisah extends PembiayaanMusyarakah {
 
     public PembiayaanMusyarakahMutanaqisah(Akad akad, Money modalBank, Nisbah nisbah, MetodeBagiHasil metode,
-                                           Money modalNasabah) {
-        super(akad, modalBank, nisbah, metode, modalNasabah);
+                                           Money modalNasabah, Clock clock) {
+        super(akad, modalBank, nisbah, metode, modalNasabah, clock);
     }
 
     @Override

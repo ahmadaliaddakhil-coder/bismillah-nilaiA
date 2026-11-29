@@ -2,7 +2,11 @@ package id.syirkahfund.domain.pembiayaan;
 
 /**
  * Status pembiayaan setelah pencairan (AKTIF, BERMASALAH, LUNAS, MACET); berubah hanya lewat method transisi.
- * Dikerjakan di TOLERAN-20.
+ * <pre>
+ * AKTIF      → BERMASALAH, LUNAS
+ * BERMASALAH → AKTIF (tunggakan lunas), MACET (Kol 5 + keputusan komite), LUNAS (pelunasan penuh)
+ * LUNAS, MACET: status akhir
+ * </pre>
  */
 public enum StatusPembiayaan {
     AKTIF,
@@ -11,6 +15,10 @@ public enum StatusPembiayaan {
     MACET;
 
     public boolean bisaPindahKe(StatusPembiayaan tujuan) {
-        throw new UnsupportedOperationException("TODO TOLERAN-20");
+        return switch (this) {
+            case AKTIF -> tujuan == BERMASALAH || tujuan == LUNAS;
+            case BERMASALAH -> tujuan == AKTIF || tujuan == MACET || tujuan == LUNAS;
+            case LUNAS, MACET -> false;
+        };
     }
 }
