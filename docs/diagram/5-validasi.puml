@@ -33,6 +33,8 @@ class HasilValidasi {
   +adaWarningTanpaJustifikasi() : boolean
   +adaEskalasi() : boolean
   +perLevel(level : LevelValidasi) : List<Pelanggaran>
+  +cari(kodeAturan : String) : Optional<Pelanggaran>
+  +{static} lulus() : HasilValidasi
   +gabung(lain : HasilValidasi) : HasilValidasi
 }
 
@@ -95,6 +97,8 @@ class KebijakanProduk {
   -batasWajibNpwp : Money
   -masaBerlakuPenilaianBulan : int
   +{static} untuk(jenis : JenisAkad) : KebijakanProduk
+  +{static} umum() : KebijakanProduk
+  +rentangNisbah(metode : JenisMetodeBagiHasil) : Rentang
 }
 
 class MatriksWewenang {
@@ -107,6 +111,7 @@ class TingkatWewenang {
   -plafonMaks : Money
   -jumlahAnggota : int
   -perluKepalaCabang : boolean
+  +persetujuanDibutuhkan() : int
   +terpenuhi(keputusan : List<KeputusanKomite>) : boolean
 }
 
@@ -115,47 +120,66 @@ class KatalogAturan {
   +untukUsaha() : PipelineValidasi<Usaha>
   +untukPengajuan() : PipelineValidasi<Pengajuan>
   +untukAnalisis() : PipelineValidasi<Pengajuan>
-  +untukLaporan() : PipelineValidasi<LaporanUsaha>
+  +untukKirimKomite() : PipelineValidasi<Pengajuan>
+  +untukKeputusan() : PipelineValidasi<Pengajuan>
+  +untukWewenang() : PipelineValidasi<Pengajuan>
+  +untukAkad() : PipelineValidasi<Pengajuan>
+  +untukLaporan() : PipelineValidasi<LaporanPembiayaan>
+  +untukKerugian() : PipelineValidasi<KasusKerugian>
+  +untukSetoran() : PipelineValidasi<SetoranPembiayaan>
+  +untukPemantauan() : PipelineValidasi<Pembiayaan>
 }
 
-class AturanFormatNik {
+class "AturanTerpetakan<T, U>" as AturanTerpetakan {
+  -aturan : AturanValidasi<U>
+  -pemetaan : Function<T, U>
+  +{static} dari(aturan, pemetaan) : AturanTerpetakan<T, U>
+}
+
+class "AturanPerElemen<T, U>" as AturanPerElemen {
+  -aturan : AturanValidasi<U>
+  -daftar : Function<T, List<U>>
+  +{static} dari(aturan, daftar) : AturanPerElemen<T, U>
+}
+
+class VR01FormatNik {
   +periksa(n : Nasabah, k : KonteksValidasi) : List<Pelanggaran>
 }
-note bottom of AturanFormatNik : VR-01, L1
+note bottom of VR01FormatNik : VR-01, L1
 
-class AturanNikCocokTanggalLahir {
+class VR09KonsistensiNik {
   +periksa(n : Nasabah, k : KonteksValidasi) : List<Pelanggaran>
 }
-note bottom of AturanNikCocokTanggalLahir : VR-09, L2
+note bottom of VR09KonsistensiNik : VR-09, L2
 
-class AturanLamaUsaha {
+class VR19LamaUsaha {
   +periksa(u : Usaha, k : KonteksValidasi) : List<Pelanggaran>
 }
-note bottom of AturanLamaUsaha : VR-19, L3
+note bottom of VR19LamaUsaha : VR-19, L3
 
-class AturanRasioAngsuran {
+class VR24RasioAngsuran {
   +periksa(p : Pengajuan, k : KonteksValidasi) : List<Pelanggaran>
 }
-note bottom of AturanRasioAngsuran : VR-24, L3
+note bottom of VR24RasioAngsuran : VR-24, L3
 
-class AturanCoverageJaminan {
+class VR25CoverageJaminan {
   +periksa(p : Pengajuan, k : KonteksValidasi) : List<Pelanggaran>
 }
-note bottom of AturanCoverageJaminan : VR-25, L3
+note bottom of VR25CoverageJaminan : VR-25, L3
 
-class AturanUsahaHalal {
+class VR32UsahaHalal {
   +periksa(p : Pengajuan, k : KonteksValidasi) : List<Pelanggaran>
 }
-note bottom of AturanUsahaHalal : VR-32, L4
+note bottom of VR32UsahaHalal : VR-32, L4
 
-class AturanNisbahDalamRentang {
+class VR35RentangNisbah {
   +periksa(p : Pengajuan, k : KonteksValidasi) : List<Pelanggaran>
 }
-note bottom of AturanNisbahDalamRentang : VR-35, L4
+note bottom of VR35RentangNisbah : VR-35, L4
 
-class AturanLainnya {
+class VRLainnya {
 }
-note bottom of AturanLainnya : 38 aturan lain, VR-02 s.d. VR-45
+note bottom of VRLainnya : 38 aturan lain, VR-02 s.d. VR-45
 
 }
 
@@ -187,14 +211,14 @@ Pengajuan --> "0..1" HasilValidasi
 HasilAnalisis --> "1" HasilValidasi
 Pengajuan ..> MatriksWewenang : memeriksa
 AturanValidasi <|.. AturanDasar
-AturanDasar <|-- AturanFormatNik
-AturanDasar <|-- AturanNikCocokTanggalLahir
-AturanDasar <|-- AturanLamaUsaha
-AturanDasar <|-- AturanRasioAngsuran
-AturanDasar <|-- AturanCoverageJaminan
-AturanDasar <|-- AturanUsahaHalal
-AturanDasar <|-- AturanNisbahDalamRentang
-AturanDasar <|-- AturanLainnya
+AturanDasar <|-- VR01FormatNik
+AturanDasar <|-- VR09KonsistensiNik
+AturanDasar <|-- VR19LamaUsaha
+AturanDasar <|-- VR24RasioAngsuran
+AturanDasar <|-- VR25CoverageJaminan
+AturanDasar <|-- VR32UsahaHalal
+AturanDasar <|-- VR35RentangNisbah
+AturanDasar <|-- VRLainnya
 PipelineValidasi o-- "1..*" AturanValidasi
 PipelineValidasi ..> HasilValidasi : membuat
 HasilValidasi *-- "0..*" Pelanggaran
@@ -205,6 +229,9 @@ KonteksValidasi --> "1" KebijakanProduk
 KonteksValidasi --> "1" MatriksWewenang
 MatriksWewenang *-- "1..*" TingkatWewenang
 KatalogAturan ..> PipelineValidasi : membuat
+AturanTerpetakan ..|> AturanValidasi
+AturanPerElemen ..|> AturanValidasi
+KatalogAturan ..> AturanTerpetakan : memakai ulang aturan
 NasabahService --> KatalogAturan
 PengajuanService --> KatalogAturan
 AnalisisService --> KatalogAturan

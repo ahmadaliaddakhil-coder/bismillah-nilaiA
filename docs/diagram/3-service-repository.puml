@@ -20,39 +20,53 @@ class AuthService {
   -penggunaAktif : Pengguna
   +login(username : String, password : String) : Pengguna
   +logout() : void
+  +getPenggunaAktif() : Pengguna
   +wajibBoleh(aksi : Aksi) : void
+  +penggunaAktifSebagai(tipe : Class<T>) : T
 }
 
 class NasabahService {
   -penggunaRepo : PenggunaRepository
+  -auth : AuthService
   -katalog : KatalogAturan
+  -konteksFactory : KonteksFactory
   +simpanNasabah(n : Nasabah) : HasilValidasi
-  +simpanUsaha(n : Nasabah, u : Usaha) : HasilValidasi
+  +simpanUsaha(idNasabah : String, u : Usaha) : HasilValidasi
 }
 
 class PengajuanService {
   -pengajuanRepo : PengajuanRepository
   -auth : AuthService
-  +buatDraft(...) : Pengajuan
-  +ajukan(id : String) : HasilValidasi
-  +batalkan(id : String) : void
+  -katalog : KatalogAturan
+  -konteksFactory : KonteksFactory
+  -clock : Clock
+  +simpanDraft(form : FormPengajuan) : Pengajuan
+  +ajukan(idPengajuan : String) : HasilValidasi
+  +batalkan(idPengajuan : String) : void
   +milikSaya() : List<Pengajuan>
 }
 
 class AnalisisService {
   -pengajuanRepo : PengajuanRepository
   -auth : AuthService
-  +verifikasi(id : String, hasil : HasilVerifikasi) : void
-  +pratinjauAnalisis(id : String, hasil : HasilAnalisis) : HasilValidasi
+  -katalog : KatalogAturan
+  -konteksFactory : KonteksFactory
+  +antreanAo() : List<Pengajuan>
+  +verifikasi(id : String, h : HasilVerifikasi) : void
+  +kembalikanKeDraft(id : String, catatan : String) : void
+  +pratinjauAnalisis(id : String, h : HasilAnalisis) : HasilValidasi
   +beriJustifikasi(id : String, kodeAturan : String, teks : String) : void
-  +kirimKeKomite(id : String) : void
+  +kirimKeKomite(id : String) : HasilValidasi
 }
 
 class KeputusanService {
   -pengajuanRepo : PengajuanRepository
   -auth : AuthService
+  -katalog : KatalogAturan
+  -matriks : MatriksWewenang
+  -konteksFactory : KonteksFactory
   +antreanKomite() : List<Pengajuan>
-  +putuskan(id : String, k : KeputusanKomite) : void
+  +putuskan(id : String, k : KeputusanKomite) : HasilValidasi
   +persetujuanKurang(id : String) : TingkatWewenang
 }
 
@@ -60,33 +74,57 @@ class AkadService {
   -pengajuanRepo : PengajuanRepository
   -pembiayaanRepo : PembiayaanRepository
   -factory : PembiayaanFactory
+  -auth : AuthService
+  -katalog : KatalogAturan
+  -konteksFactory : KonteksFactory
+  -clock : Clock
+  -akadPerNomor : Map<String, Akad>
   +buatAkad(idPengajuan : String) : Akad
-  +tandaTangan(akad : Akad) : void
-  +cairkan(akad : Akad) : Pembiayaan
+  +tandaTangan(nomorAkad : String, oleh : Pengguna) : void
+  +cairkan(nomorAkad : String) : Pembiayaan
+  +akadUntuk(idPengajuan : String) : Optional<Akad>
+  +daftarAkad() : List<Akad>
 }
 
 class BagiHasilService {
   -pembiayaanRepo : PembiayaanRepository
   -auth : AuthService
-  +kirimLaporan(id : String, l : LaporanUsaha) : HasilBagi
-  +catatKerugian(id : String, rugi : Money, lalai : boolean) : PembagianKerugian
+  -katalog : KatalogAturan
+  -konteksFactory : KonteksFactory
+  +kirimLaporan(idPembiayaan : String, l : LaporanUsaha) : HasilBagi
+  +validasiLaporanTerakhir(idPembiayaan : String) : Optional<HasilValidasi>
+  +catatKerugian(idPembiayaan : String, rugi : Money, lalai : boolean) : PembagianKerugian
 }
 
 class PembayaranService {
   -pembiayaanRepo : PembiayaanRepository
+  -auth : AuthService
+  -katalog : KatalogAturan
+  -konteksFactory : KonteksFactory
   -danaSosial : DanaSosial
   -clock : Clock
-  +tagihanBerikutnya(id : String) : Money
-  +bayar(id : String, s : Setoran) : void
+  +tagihanBerikutnya(idPembiayaan : String) : Money
+  +bayar(idPembiayaan : String, s : Setoran) : void
+  +milikSaya() : List<Pembiayaan>
 }
 
 class PemantauanService {
   -pembiayaanRepo : PembiayaanRepository
   -katalog : KatalogAturan
+  -konteksFactory : KonteksFactory
   -clock : Clock
   +perbaruiKolektibilitas() : void
-  +periksaLaporan(id : String, l : LaporanUsaha) : HasilValidasi
+  +periksaLaporan(idPembiayaan : String, l : LaporanUsaha) : HasilValidasi
   +daftarPeringatan() : List<Pelanggaran>
+}
+
+class DataDemo {
+  -penggunaRepo : PenggunaRepository
+  -pengajuanRepo : PengajuanRepository
+  -pembiayaanRepo : PembiayaanRepository
+  -clock : Clock
+  +muat() : void
+  +{static} sitiSalahKetikTanggalLahir() : Nasabah
 }
 
 }
@@ -158,4 +196,7 @@ PengajuanService --> AuthService
 AnalisisService --> AuthService
 KeputusanService --> AuthService
 BagiHasilService --> AuthService
+DataDemo ..> PenggunaRepository : mengisi
+DataDemo ..> PengajuanRepository : mengisi
+DataDemo ..> PembiayaanRepository : mengisi
 @enduml
