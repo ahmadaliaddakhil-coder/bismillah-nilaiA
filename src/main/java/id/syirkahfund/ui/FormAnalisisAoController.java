@@ -12,8 +12,10 @@ import id.syirkahfund.domain.pengguna.Pengguna;
 import id.syirkahfund.domain.validasi.HasilValidasi;
 import id.syirkahfund.domain.validasi.Pelanggaran;
 import id.syirkahfund.ui.SesiSementara.BarisRingkasanPembiayaan;
+import id.syirkahfund.ui.komponen.AppBar;
 import id.syirkahfund.ui.komponen.MoneyField;
 import id.syirkahfund.ui.komponen.PercentField;
+import id.syirkahfund.ui.komponen.Tampilan;
 import id.syirkahfund.ui.komponen.ValidationPanel;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -24,6 +26,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.control.TextArea;
+import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
 import java.math.BigDecimal;
@@ -36,12 +39,23 @@ import java.util.Map;
  * Controller tipis: mendelegasikan seluruh verifikasi, pratinjau analisis, justifikasi,
  * dan pengiriman ke komite ke {@code AnalisisService}.
  */
-public class FormAnalisisAoController implements LayarController {
+public class FormAnalisisAoController implements LayarController, PilihItem {
 
-    @FXML private Label userNameLabel;
+    @FXML private AppBar appBar;
     @FXML private ValidationPanel validationPanel;
     @FXML private ComboBox<BarisRingkasanPembiayaan> antreanCombo;
     @FXML private Label infoPengajuanLabel;
+    @FXML private Label statusBadge;
+
+    // Bagian aktif mengikuti status: DIAJUKAN → verifikasi; DIVERIFIKASI → analisis.
+    @FXML private VBox verifikasiCard;
+    @FXML private VBox verifikasiIsi;
+    @FXML private Label verifikasiNomor;
+    @FXML private Label verifikasiStatusLabel;
+    @FXML private VBox analisisCard;
+    @FXML private VBox analisisIsi;
+    @FXML private Label analisisNomor;
+    @FXML private Label analisisPetunjukLabel;
 
     // Verifikasi
     @FXML private DatePicker tanggalKunjunganPicker;
@@ -74,11 +88,12 @@ public class FormAnalisisAoController implements LayarController {
 
         metodeCombo.setItems(FXCollections.observableArrayList(JenisMetodeBagiHasil.values()));
         metodeCombo.setValue(JenisMetodeBagiHasil.REVENUE_SHARING);
+        Tampilan.pasangKonverter(metodeCombo);
 
         antreanCombo.setConverter(new StringConverter<>() {
             @Override
             public String toString(BarisRingkasanPembiayaan item) {
-                return item == null ? "" : item.kode() + " — " + item.namaNasabahUsaha() + " (" + item.plafonFormatted() + ")";
+                return item == null ? "" : item.namaNasabahUsaha() + " · " + item.plafonFormatted();
             }
 
             @Override
@@ -98,26 +113,34 @@ public class FormAnalisisAoController implements LayarController {
             sceneManager.tampilkan("login.fxml");
             return;
         }
-        userNameLabel.setText(penggunaAktif.getNama());
+        appBar.pasang(sceneManager, services);
         tanggalKunjunganPicker.setValue(LocalDate.now(services.clock()));
 
         validationPanel.setOnJustifikasi(this::prosesJustifikasi);
-        muatAntreanAo();
+        muatAntreanAo(null);
+    }
+
+    @Override
+    public void pilih(String id) {
+        antreanCombo.getItems().stream().filter(b -> b.kode().equals(id)).findFirst().ifPresent(b -> {
+            antreanCombo.setValue(b);
+            handlePilihPengajuan();
+        });
     }
 
     private Pengguna ambilPenggunaAktif() {
         return services.authService().getPenggunaAktif();
     }
 
-    private void muatAntreanAo() {
+    private void muatAntreanAo(String idTerpilih) {
         List<BarisRingkasanPembiayaan> daftar = List.of();
         try {
             List<Pengajuan> antrean = services.analisisService().antreanAo();
             daftar = antrean.stream()
                     .map(p -> new BarisRingkasanPembiayaan(
                             p.getId(),
-                            p.getNasabah().getNama() + " — " + p.getUsaha().getNama(),
-                            p.getJenisAkad().name(),
+                            p.getNasabah().getNama() + " · " + p.getUsaha().getNama(),
+                            Tampilan.rapi(p.getJenisAkad()),
                             p.getPlafonDiminta().format(),
                             p.getTenorBulan() + " bln",
                             p.getStatus().name(),
@@ -126,7 +149,7 @@ public class FormAnalisisAoController implements LayarController {
                             "",
                             p.getStatus().name(),
                             "",
-                            "Tujuan: " + p.getTujuan().name()
+                            Tampilan.rapi(p.getTujuan())
                     ))
                     .toList();
         } catch (DomainException domainEx) {
@@ -134,23 +157,44 @@ public class FormAnalisisAoController implements LayarController {
         }
 
         antreanCombo.setItems(FXCollections.observableArrayList(daftar));
-        if (!daftar.isEmpty()) {
-            antreanCombo.getSelectionModel().selectFirst();
-            handlePilihPengajuan();
-        }
+        BarisRingkasanPembiayaan pilih = daftar.stream().filter(b -> b.kode().equals(idTerpilih)).findFirst()
+                .orElse(daftar.isEmpty() ? null : daftar.get(0));
+        antreanCombo.setValue(pilih);
+        handlePilihPengajuan();
     }
 
     @FXML
     private void handlePilihPengajuan() {
         BarisRingkasanPembiayaan terpilih = antreanCombo.getValue();
+        String status = terpilih == null ? null : terpilih.status();
+        boolean tahapVerifikasi = "DIAJUKAN".equals(status);
+        boolean tahapAnalisis = "DIVERIFIKASI".equals(status);
+        aturBagian(verifikasiCard, verifikasiIsi, verifikasiNomor, tahapVerifikasi);
+        aturBagian(analisisCard, analisisIsi, analisisNomor, tahapAnalisis);
+        verifikasiStatusLabel.setText(tahapAnalisis ? "Sudah diverifikasi" : "");
+        analisisPetunjukLabel.setText(tahapAnalisis ? "Nilai kelayakan, periksa, lalu kirim ke komite."
+                : "Aktif setelah verifikasi disimpan.");
+
         if (terpilih == null) {
-            infoPengajuanLabel.setText("Belum ada pengajuan di antrean.");
+            infoPengajuanLabel.setText("Tidak ada pengajuan yang menunggu verifikasi atau analisis.");
+            Tampilan.aturBadge(statusBadge, null);
+            statusBadge.setText("Antrean kosong");
             return;
         }
-        infoPengajuanLabel.setText("Akad: " + terpilih.jenisAkad()
-                + " • Plafon Diminta: " + terpilih.plafonFormatted()
-                + " • Tenor: " + terpilih.tenor()
-                + " • Status: " + terpilih.status());
+        Tampilan.aturBadge(statusBadge, status);
+        infoPengajuanLabel.setText(terpilih.jenisAkad() + " · " + terpilih.plafonFormatted()
+                + " · " + terpilih.tenor() + " · tujuan " + terpilih.catatan().toLowerCase());
+    }
+
+    /** Bagian yang bukan tahapnya diringkas: isinya disembunyikan dan nomornya diredupkan. */
+    private static void aturBagian(VBox kartu, VBox isi, Label nomor, boolean aktif) {
+        isi.setVisible(aktif);
+        isi.setManaged(aktif);
+        kartu.setOpacity(aktif ? 1 : 0.7);
+        nomor.getStyleClass().remove("step-number-off");
+        if (!aktif) {
+            nomor.getStyleClass().add("step-number-off");
+        }
     }
 
     @FXML
@@ -197,8 +241,15 @@ public class FormAnalisisAoController implements LayarController {
 
         try {
             services.analisisService().verifikasi(terpilih.kode(), hasilVerifikasi);
-            validationPanel.tampilkanInfo("Verifikasi Tersimpan",
-                    "Pengajuan " + terpilih.kode() + " berhasil diverifikasi.");
+            muatAntreanAo(terpilih.kode());
+            BarisRingkasanPembiayaan baru = antreanCombo.getValue();
+            if (baru != null && baru.kode().equals(terpilih.kode()) && "DIVERIFIKASI".equals(baru.status())) {
+                validationPanel.tampilkanSukses("Verifikasi tersimpan",
+                        "Lanjutkan ke analisis kelayakan di bawah.");
+            } else {
+                validationPanel.tampilkanInfo("Dikembalikan ke nasabah",
+                        "Data belum lengkap, jadi pengajuan " + terpilih.kode() + " kembali menjadi draft.");
+            }
         } catch (DomainException domainEx) {
             validationPanel.tampilkanException(domainEx);
         }
@@ -210,13 +261,14 @@ public class FormAnalisisAoController implements LayarController {
         BarisRingkasanPembiayaan terpilih = antreanCombo.getValue();
         String catatan = catatanKunjunganArea.getText() == null ? "" : catatanKunjunganArea.getText().trim();
         if (terpilih == null || catatan.isEmpty()) {
-            validationPanel.tampilkanError("INPUT-REVISI", "Isi catatan kunjungan sebagai alasan pengembalian ke draft.");
+            validationPanel.tampilkanError("INPUT-REVISI", "Tulis di catatan kunjungan apa yang perlu dilengkapi nasabah.");
             return;
         }
         try {
             services.analisisService().kembalikanKeDraft(terpilih.kode(), catatan);
-            validationPanel.tampilkanInfo("Dikembalikan ke Draft",
-                    "Pengajuan " + terpilih.kode() + " dikembalikan ke nasabah untuk dilengkapi.");
+            muatAntreanAo(null);
+            validationPanel.tampilkanSukses("Dikembalikan ke nasabah",
+                    "Pengajuan " + terpilih.kode() + " kembali menjadi draft untuk dilengkapi nasabah.");
         } catch (DomainException domainEx) {
             validationPanel.tampilkanException(domainEx);
         }
@@ -230,7 +282,7 @@ public class FormAnalisisAoController implements LayarController {
                 || !plafonUsulanField.isInputValid() || !nisbahBankField.isInputValid()
                 || metodeCombo.getValue() == null) {
             validationPanel.tampilkanError("INPUT-ANALISIS",
-                    "Pastikan pengajuan, laba terverifikasi, plafon usulan, metode, dan nisbah bank valid.");
+                    "Isi laba terverifikasi, plafon usulan, metode, dan nisbah bank.");
             return;
         }
 
@@ -244,7 +296,7 @@ public class FormAnalisisAoController implements LayarController {
         try {
             HasilValidasi hasil = services.analisisService().pratinjauAnalisis(terpilih.kode(), hasilAnalisis);
             if (hasil == null || hasil.semua().isEmpty()) {
-                validationPanel.tampilkanInfo("Analisis Lolos", "Tidak ada temuan WARNING maupun ERROR pada analisis ini.");
+                validationPanel.tampilkanSukses("Analisis lolos", "Tidak ada temuan. Pengajuan siap dikirim ke komite.");
             } else {
                 validationPanel.tampilkanHasil(hasil);
             }
@@ -265,8 +317,9 @@ public class FormAnalisisAoController implements LayarController {
         try {
             HasilValidasi hasil = services.analisisService().kirimKeKomite(terpilih.kode());
             if (hasil == null || hasil.semua().isEmpty()) {
-                validationPanel.tampilkanInfo("Terkirim ke Komite",
-                        "Pengajuan " + terpilih.kode() + " berhasil diteruskan ke antrean Komite Pembiayaan.");
+                muatAntreanAo(null);
+                validationPanel.tampilkanSukses("Terkirim ke komite",
+                        "Pengajuan " + terpilih.kode() + " masuk antrean keputusan komite.");
             } else {
                 validationPanel.tampilkanHasil(hasil);
             }
@@ -315,9 +368,4 @@ public class FormAnalisisAoController implements LayarController {
         return penggunaAktif instanceof AccountOfficer ao ? ao : null;
     }
 
-
-    @FXML
-    private void handleKembali() {
-        sceneManager.tampilkan("dashboard.fxml");
-    }
 }

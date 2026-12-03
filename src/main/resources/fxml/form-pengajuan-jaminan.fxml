@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import id.syirkahfund.ui.komponen.AppBar?>
 <?import id.syirkahfund.ui.komponen.MoneyField?>
 <?import id.syirkahfund.ui.komponen.ValidationPanel?>
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.DatePicker?>
@@ -19,6 +19,7 @@
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
 <BorderPane xmlns="http://javafx.com/javafx/21"
@@ -30,217 +31,224 @@
     </fx:define>
 
     <top>
-        <HBox styleClass="app-topbar" spacing="12" alignment="CENTER_LEFT">
-            <Region prefWidth="10" prefHeight="24"
-                    style="-fx-background-color: #0D6E4E; -fx-background-radius: 3;"/>
-            <Label text="SyirkahFund" style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #0F172A;"/>
-            <Label text="•" style="-fx-text-fill: #CBD5E1;"/>
-            <Label text="Form 3–4: Pengajuan Pembiayaan &amp; Jaminan" styleClass="subtitle"/>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Label fx:id="userNameLabel" text="Nasabah" style="-fx-font-weight: bold; -fx-text-fill: #0F172A;"/>
-            <Button text="Kembali ke Beranda" styleClass="btn-secondary" onAction="#handleKembali"/>
-        </HBox>
+        <AppBar fx:id="appBar" aktif="pengajuan"/>
     </top>
 
     <center>
         <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
-            <VBox spacing="18">
-                <padding>
-                    <Insets top="22" right="28" bottom="28" left="28"/>
-                </padding>
-
-                <HBox alignment="CENTER_LEFT" spacing="12">
-                    <VBox spacing="4" HBox.hgrow="ALWAYS">
-                        <Label text="Pengajuan Pembiayaan &amp; Jaminan" styleClass="page-title"/>
-                        <Label text="Pilih akad syariah yang sesuai, tentukan rincian penggunaan dana, dan daftarkan agunan."
-                               styleClass="subtitle" wrapText="true"/>
-                    </VBox>
-                    <Button text="Muat Contoh Dapur Bu Siti" styleClass="btn-secondary" onAction="#handleMuatContohBuSiti"/>
-                </HBox>
-
-                <ValidationPanel fx:id="validationPanel"/>
-
-                <!-- Perbandingan Singkat Akad Syariah -->
-                <GridPane hgap="16" vgap="12">
-                    <columnConstraints>
-                        <ColumnConstraints percentWidth="50"/>
-                        <ColumnConstraints percentWidth="50"/>
-                    </columnConstraints>
-
-                    <VBox styleClass="bento-card" spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="0">
-                        <HBox alignment="CENTER_LEFT" spacing="8">
-                            <Label text="Akad Mudharabah" styleClass="section-title"/>
-                            <Region HBox.hgrow="ALWAYS"/>
-                            <Label text="Modal 100% Bank" styleClass="badge badge-info"/>
-                        </HBox>
-                        <Label text="Bank menyediakan 100% modal kerja; nasabah mengelola usaha. Keuntungan dibagi sesuai nisbah, kerugian finansial ditanggung bank (kecuali kelalaian). Plafon Rp5–250 jt, tenor 6–24 bulan."
-                               styleClass="helper-text" wrapText="true"/>
-                    </VBox>
-
-                    <VBox styleClass="bento-card" spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="0">
-                        <HBox alignment="CENTER_LEFT" spacing="8">
-                            <Label text="Akad Musyarakah" styleClass="section-title"/>
-                            <Region HBox.hgrow="ALWAYS"/>
-                            <Label text="Modal Bersama ≥ 20%" styleClass="badge badge-success"/>
-                        </HBox>
-                        <Label text="Bank dan nasabah menyetor modal bersama (porsi nasabah min. 20%). Keuntungan dibagi sesuai nisbah, kerugian dibagi sesuai porsi modal. Plafon Rp10–500 jt, tenor 6–36 bulan."
-                               styleClass="helper-text" wrapText="true"/>
-                    </VBox>
-                </GridPane>
-
-                <!-- Form 3: Pengajuan Pembiayaan -->
-                <VBox styleClass="bento-card" spacing="14">
-                    <HBox alignment="CENTER_LEFT" spacing="10">
-                        <Label text="Form 3 — Detail Pengajuan Pembiayaan" styleClass="section-title"/>
-                        <Region HBox.hgrow="ALWAYS"/>
-                        <Label text="Validasi L2–L4 (Syariah &amp; Kelayakan)" styleClass="badge badge-info"/>
+            <StackPane alignment="TOP_CENTER">
+                <VBox styleClass="page">
+                    <HBox alignment="CENTER_LEFT" spacing="20">
+                        <VBox spacing="4" HBox.hgrow="ALWAYS">
+                            <Label text="Ajukan pembiayaan" styleClass="page-title"/>
+                            <Label text="Lengkapi tiga langkah di bawah, lalu kirim. Account Officer akan memeriksa pengajuan Anda."
+                                   styleClass="subtitle" wrapText="true"/>
+                        </VBox>
+                        <Button text="Isi data contoh" styleClass="btn-link" minWidth="-Infinity"
+                                onAction="#handleMuatContohBuSiti"/>
                     </HBox>
 
-                    <GridPane hgap="16" vgap="12">
-                        <columnConstraints>
-                            <ColumnConstraints percentWidth="50"/>
-                            <ColumnConstraints percentWidth="50"/>
-                        </columnConstraints>
+                    <ValidationPanel fx:id="validationPanel"/>
 
-                        <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="0">
-                            <Label text="Usaha yang Dibiayai *" styleClass="form-label"/>
+                    <!-- 1. Usaha & akad -->
+                    <VBox styleClass="card">
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <Label text="1" styleClass="step-number"/>
+                            <Label text="Usaha dan akad" styleClass="section-title"/>
+                        </HBox>
+
+                        <VBox spacing="6">
+                            <Label text="Usaha yang dibiayai" styleClass="form-label"/>
                             <ComboBox fx:id="usahaCombo" maxWidth="Infinity"/>
                         </VBox>
 
-                        <VBox spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="0">
-                            <Label text="Jenis Akad Syariah *" styleClass="form-label"/>
-                            <HBox spacing="18" alignment="CENTER_LEFT">
-                                <RadioButton fx:id="mudharabahRadio" text="Mudharabah" toggleGroup="$akadToggleGroup"
-                                             onAction="#handleUbahAkad"/>
-                                <RadioButton fx:id="musyarakahRadio" text="Musyarakah" toggleGroup="$akadToggleGroup"
-                                             onAction="#handleUbahAkad"/>
+                        <VBox spacing="6">
+                            <Label text="Jenis akad" styleClass="form-label"/>
+                            <GridPane hgap="10">
+                                <columnConstraints>
+                                    <ColumnConstraints percentWidth="50"/>
+                                    <ColumnConstraints percentWidth="50"/>
+                                </columnConstraints>
+                                <RadioButton fx:id="musyarakahRadio" toggleGroup="$akadToggleGroup"
+                                             styleClass="choice-card" maxWidth="Infinity" prefHeight="72" minHeight="72"
+                                             onAction="#handleUbahAkad" GridPane.columnIndex="0">
+                                    <graphic>
+                                        <VBox spacing="4">
+                                            <Label text="Musyarakah" styleClass="form-label"/>
+                                            <Label text="Modal bersama, porsi Anda minimal 20%."
+                                                   styleClass="helper-text" wrapText="true"/>
+                                        </VBox>
+                                    </graphic>
+                                </RadioButton>
+                                <RadioButton fx:id="mudharabahRadio" toggleGroup="$akadToggleGroup"
+                                             styleClass="choice-card" maxWidth="Infinity" prefHeight="72" minHeight="72"
+                                             onAction="#handleUbahAkad" GridPane.columnIndex="1">
+                                    <graphic>
+                                        <VBox spacing="4">
+                                            <Label text="Mudharabah" styleClass="form-label"/>
+                                            <Label text="Seluruh modal dari bank, Anda mengelola usaha."
+                                                   styleClass="helper-text" wrapText="true"/>
+                                        </VBox>
+                                    </graphic>
+                                </RadioButton>
+                            </GridPane>
+                        </VBox>
+                    </VBox>
+
+                    <!-- 2. Kebutuhan dana -->
+                    <VBox styleClass="card">
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <Label text="2" styleClass="step-number"/>
+                            <Label text="Kebutuhan dana" styleClass="section-title"/>
+                        </HBox>
+
+                        <GridPane hgap="20" vgap="16">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="50"/>
+                                <ColumnConstraints percentWidth="50"/>
+                            </columnConstraints>
+                            <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                <Label text="Plafon yang diminta" styleClass="form-label"/>
+                                <MoneyField fx:id="plafonField"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                <Label text="Tenor (bulan)" styleClass="form-label"/>
+                                <Spinner fx:id="tenorSpinner" editable="true" maxWidth="Infinity"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                                <Label text="Tujuan penggunaan" styleClass="form-label"/>
+                                <ComboBox fx:id="tujuanCombo" maxWidth="Infinity"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                <Label text="Proyeksi pendapatan per bulan" styleClass="form-label"/>
+                                <MoneyField fx:id="proyeksiPendapatanField"/>
+                            </VBox>
+                        </GridPane>
+
+                        <GridPane fx:id="modalSendiriGrid" hgap="20">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="50"/>
+                                <ColumnConstraints percentWidth="50"/>
+                            </columnConstraints>
+                            <VBox spacing="6" GridPane.columnIndex="0">
+                                <Label text="Modal sendiri" styleClass="form-label"/>
+                                <MoneyField fx:id="modalSendiriField"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="1">
+                                <Label text="Sumber modal sendiri" styleClass="form-label"/>
+                                <TextField fx:id="sumberModalField"/>
+                            </VBox>
+                        </GridPane>
+
+                        <VBox spacing="10" styleClass="card-flat">
+                            <HBox alignment="CENTER_LEFT">
+                                <VBox spacing="2" HBox.hgrow="ALWAYS">
+                                    <Label text="Rincian penggunaan dana" styleClass="form-label"/>
+                                    <Label text="Totalnya harus sama dengan plafon." styleClass="helper-text"/>
+                                </VBox>
+                                <Label fx:id="totalRincianLabel" text="Total Rp0" styleClass="form-label"/>
+                            </HBox>
+                            <HBox spacing="10" alignment="CENTER_LEFT">
+                                <TextField fx:id="uraianDanaField" promptText="Uraian, mis. peralatan dapur"
+                                           HBox.hgrow="ALWAYS"/>
+                                <MoneyField fx:id="nominalDanaField" prefWidth="180"/>
+                                <Button text="Tambah" styleClass="btn-secondary" minWidth="-Infinity"
+                                        onAction="#handleTambahRincian"/>
+                            </HBox>
+                            <TableView fx:id="rincianTable" prefHeight="160">
+                                <columns>
+                                    <TableColumn fx:id="colUraianDana" text="Uraian" prefWidth="480"/>
+                                    <TableColumn fx:id="colNominalDana" text="Nominal" prefWidth="200"/>
+                                </columns>
+                                <columnResizePolicy>
+                                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                                </columnResizePolicy>
+                                <placeholder>
+                                    <Label text="Belum ada rincian."/>
+                                </placeholder>
+                            </TableView>
+                            <HBox alignment="CENTER_RIGHT">
+                                <Button text="Hapus baris terpilih" styleClass="btn-link" onAction="#handleHapusRincian"/>
                             </HBox>
                         </VBox>
+                    </VBox>
 
-                        <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="1">
-                            <Label text="Plafon Pembiayaan Diminta *" styleClass="form-label"/>
-                            <MoneyField fx:id="plafonField"/>
-                        </VBox>
-                        <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="1">
-                            <Label text="Tenor (Bulan) *" styleClass="form-label"/>
-                            <Spinner fx:id="tenorSpinner" editable="true" maxWidth="Infinity"/>
-                        </VBox>
-
-                        <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="2">
-                            <Label text="Modal Sendiri Nasabah (Khusus Musyarakah)" styleClass="form-label"/>
-                            <MoneyField fx:id="modalSendiriField"/>
-                        </VBox>
-                        <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="2">
-                            <Label text="Sumber Modal Sendiri" styleClass="form-label"/>
-                            <TextField fx:id="sumberModalField" promptText="Contoh: Tabungan usaha"/>
-                        </VBox>
-
-                        <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="3">
-                            <Label text="Tujuan Penggunaan Dana (Screening VR-33) *" styleClass="form-label"/>
-                            <ComboBox fx:id="tujuanCombo" maxWidth="Infinity"/>
-                        </VBox>
-                        <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="3">
-                            <Label text="Proyeksi Pendapatan / Bulan *" styleClass="form-label"/>
-                            <MoneyField fx:id="proyeksiPendapatanField"/>
-                        </VBox>
-                    </GridPane>
-
-                    <!-- Rincian Penggunaan Dana -->
-                    <VBox spacing="8">
-                        <HBox alignment="CENTER_LEFT" spacing="10">
-                            <Label text="Rincian Penggunaan Dana (Total harus sama dengan Plafon — VR-12)"
-                                   styleClass="form-label"/>
-                            <Region HBox.hgrow="ALWAYS"/>
-                            <Label fx:id="totalRincianLabel" text="Total Rincian: Rp0" styleClass="money-value"/>
-                        </HBox>
-
+                    <!-- 3. Jaminan -->
+                    <VBox styleClass="card">
                         <HBox spacing="10" alignment="CENTER_LEFT">
-                            <TextField fx:id="uraianDanaField" promptText="Uraian kebutuhan (mis. Peralatan dapur)"
-                                       HBox.hgrow="ALWAYS"/>
-                            <MoneyField fx:id="nominalDanaField" prefWidth="190"/>
-                            <Button text="+ Tambah" styleClass="btn-secondary" onAction="#handleTambahRincian"/>
-                            <Button text="Hapus Baris" styleClass="btn-secondary" onAction="#handleHapusRincian"/>
+                            <Label text="3" styleClass="step-number"/>
+                            <VBox spacing="2" HBox.hgrow="ALWAYS">
+                                <Label text="Jaminan" styleClass="section-title"/>
+                                <Label text="Hanya dieksekusi bila komite memutuskan ada kelalaian."
+                                       styleClass="helper-text" wrapText="true"/>
+                            </VBox>
+                            <Label fx:id="totalLikuidasiLabel" text="Nilai likuidasi Rp0" styleClass="badge, badge-success"
+                                   minWidth="-Infinity"/>
                         </HBox>
 
-                        <TableView fx:id="rincianTable" prefHeight="140">
+                        <GridPane hgap="20" vgap="16">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="33.33"/>
+                                <ColumnConstraints percentWidth="33.33"/>
+                                <ColumnConstraints percentWidth="33.34"/>
+                            </columnConstraints>
+                            <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                <Label text="Jenis" styleClass="form-label"/>
+                                <ComboBox fx:id="jenisJaminanCombo" maxWidth="Infinity"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                <Label text="Nomor dokumen" styleClass="form-label"/>
+                                <TextField fx:id="nomorDokumenField"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="2" GridPane.rowIndex="0">
+                                <Label text="Atas nama" styleClass="form-label"/>
+                                <TextField fx:id="atasNamaField"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                                <Label text="Hubungan pemilik" styleClass="form-label"/>
+                                <ComboBox fx:id="hubunganPemilikCombo" maxWidth="Infinity"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                <Label text="Nilai pasar" styleClass="form-label"/>
+                                <MoneyField fx:id="nilaiPasarField"/>
+                            </VBox>
+                            <VBox spacing="6" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                                <Label text="Tanggal penilaian" styleClass="form-label"/>
+                                <DatePicker fx:id="tanggalPenilaianPicker" maxWidth="Infinity"/>
+                            </VBox>
+                        </GridPane>
+
+                        <HBox alignment="CENTER_RIGHT">
+                            <Button text="Tambah jaminan" styleClass="btn-secondary" onAction="#handleTambahJaminan"/>
+                        </HBox>
+
+                        <TableView fx:id="jaminanTable" prefHeight="120">
                             <columns>
-                                <TableColumn fx:id="colUraianDana" text="Uraian Penggunaan" prefWidth="480"/>
-                                <TableColumn fx:id="colNominalDana" text="Nominal" prefWidth="200"/>
+                                <TableColumn fx:id="colJenisJaminan" text="Jenis" prefWidth="130"/>
+                                <TableColumn fx:id="colNomorJaminan" text="No. dokumen" prefWidth="160"/>
+                                <TableColumn fx:id="colAtasNama" text="Atas nama" prefWidth="140"/>
+                                <TableColumn fx:id="colNilaiPasar" text="Nilai pasar" prefWidth="130"/>
+                                <TableColumn fx:id="colNilaiLikuidasi" text="Nilai likuidasi" prefWidth="130"/>
                             </columns>
                             <columnResizePolicy>
                                 <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
                             </columnResizePolicy>
+                            <placeholder>
+                                <Label text="Belum ada jaminan."/>
+                            </placeholder>
                         </TableView>
+                        <HBox alignment="CENTER_RIGHT">
+                            <Button text="Hapus jaminan terpilih" styleClass="btn-link" onAction="#handleHapusJaminan"/>
+                        </HBox>
                     </VBox>
-                </VBox>
-
-                <!-- Form 4: Data Jaminan -->
-                <VBox styleClass="bento-card" spacing="14">
-                    <HBox alignment="CENTER_LEFT" spacing="10">
-                        <Label text="Form 4 — Data Jaminan / Agunan" styleClass="section-title"/>
-                        <Region HBox.hgrow="ALWAYS"/>
-                        <Label fx:id="totalLikuidasiLabel" text="Total Likuidasi: Rp0" styleClass="badge badge-success"/>
-                    </HBox>
-
-                    <GridPane hgap="14" vgap="10">
-                        <columnConstraints>
-                            <ColumnConstraints percentWidth="33.33"/>
-                            <ColumnConstraints percentWidth="33.33"/>
-                            <ColumnConstraints percentWidth="33.34"/>
-                        </columnConstraints>
-
-                        <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="0">
-                            <Label text="Jenis Jaminan *" styleClass="form-label"/>
-                            <ComboBox fx:id="jenisJaminanCombo" maxWidth="Infinity"/>
-                        </VBox>
-                        <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="0">
-                            <Label text="Nomor Dokumen *" styleClass="form-label"/>
-                            <TextField fx:id="nomorDokumenField" promptText="Mis. BPKB-D-1234-XYZ"/>
-                        </VBox>
-                        <VBox spacing="4" GridPane.columnIndex="2" GridPane.rowIndex="0">
-                            <Label text="Atas Nama *" styleClass="form-label"/>
-                            <TextField fx:id="atasNamaField" promptText="Nama pemilik di dokumen"/>
-                        </VBox>
-
-                        <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="1">
-                            <Label text="Hubungan Pemilik *" styleClass="form-label"/>
-                            <ComboBox fx:id="hubunganPemilikCombo" maxWidth="Infinity"/>
-                        </VBox>
-                        <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="1">
-                            <Label text="Nilai Pasar (Taksiran) *" styleClass="form-label"/>
-                            <MoneyField fx:id="nilaiPasarField"/>
-                        </VBox>
-                        <VBox spacing="4" GridPane.columnIndex="2" GridPane.rowIndex="1">
-                            <Label text="Tanggal Penilaian *" styleClass="form-label"/>
-                            <DatePicker fx:id="tanggalPenilaianPicker" maxWidth="Infinity"/>
-                        </VBox>
-                    </GridPane>
 
                     <HBox spacing="10" alignment="CENTER_RIGHT">
-                        <Button text="Hapus Jaminan Terpilih" styleClass="btn-secondary" onAction="#handleHapusJaminan"/>
-                        <Button text="+ Tambah Jaminan" styleClass="btn-secondary" onAction="#handleTambahJaminan"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Simpan draft" styleClass="btn-secondary" onAction="#handleSimpanDraft"/>
+                        <Button text="Kirim pengajuan" styleClass="btn-primary" onAction="#handleKirimPengajuan"/>
                     </HBox>
-
-                    <TableView fx:id="jaminanTable" prefHeight="150">
-                        <columns>
-                            <TableColumn fx:id="colJenisJaminan" text="Jenis" prefWidth="135"/>
-                            <TableColumn fx:id="colNomorJaminan" text="No. Dokumen" prefWidth="160"/>
-                            <TableColumn fx:id="colAtasNama" text="Atas Nama" prefWidth="150"/>
-                            <TableColumn fx:id="colNilaiPasar" text="Nilai Pasar" prefWidth="140"/>
-                            <TableColumn fx:id="colNilaiLikuidasi" text="Nilai Likuidasi" prefWidth="140"/>
-                        </columns>
-                        <columnResizePolicy>
-                            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
-                        </columnResizePolicy>
-                    </TableView>
                 </VBox>
-
-                <!-- Tombol Aksi Akhir -->
-                <HBox spacing="12" alignment="CENTER_RIGHT">
-                    <Button text="Simpan Draft" styleClass="btn-secondary" onAction="#handleSimpanDraft"/>
-                    <Button text="Kirim Pengajuan" styleClass="btn-primary" onAction="#handleKirimPengajuan"/>
-                </HBox>
-            </VBox>
+            </StackPane>
         </ScrollPane>
     </center>
 </BorderPane>
