@@ -1,439 +1,703 @@
 /* ==========================================================================
-   SyirkahFund — Modern Bento Design System (Emerald & Off-White)
-   Desain perbankan syariah modern: bersih, lega, kontras tinggi, tanpa dekorasi palsu.
+   SyirkahFund - design system (mengikuti DESIGN.md)
+   Palet: primary lime #a5ed6e + teks #111111, latar biru muda #ddf4ff,
+   teks #3c3c3c, aksen #1cb0f6. Font Nunito (pengganti duolingo-sans, lisensi OFL).
+   Grid 10px. Bentuk: kartu, tombol, input = radius 12; status pill = radius 12.
+   Hierarki lewat ketebalan huruf, bukan ukuran besar.
    ========================================================================== */
 
 .root {
-    -fx-font-family: "Segoe UI", "Inter", "Arial", sans-serif;
+    /* --- token warna --- */
+    -c-primary: #a5ed6e;
+    -c-primary-hover: #b7f287;
+    -c-primary-edge: #7fcf45;
+    -c-on-primary: #111111;
+    -c-bg: #ddf4ff;
+    -c-surface: #ffffff;
+    -c-surface-soft: #f2faff;
+    -c-text: #3c3c3c;
+    -c-muted: #6b6b6b;
+    -c-accent: #1cb0f6;
+    -c-accent-text: #0a6e9e;
+    -c-line: #cfe7f5;
+    -c-line-strong: #a9d4ec;
+
+    -c-ok-bg: #eafbd9;
+    -c-ok-text: #2f6b07;
+    -c-warn-bg: #fff3d1;
+    -c-warn-text: #8a5300;
+    -c-warn-edge: #f4b73a;
+    -c-err-bg: #ffe3e3;
+    -c-err-text: #b3261e;
+    -c-err-edge: #ff6b6b;
+    -c-info-bg: #e2f5ff;
+    -c-info-text: #0a6e9e;
+
+    -fx-font-family: "Nunito";
     -fx-font-size: 13px;
-    -fx-background-color: #F4F7F5;
-    -fx-text-fill: #0F172A;
+    -fx-font-weight: bold;
+    -fx-background-color: -c-bg;
+    -fx-text-fill: -c-text;
+    -fx-focus-color: -c-accent;
+    -fx-faint-focus-color: transparent;
+    -fx-accent: -c-accent;
 }
 
-.scroll-pane {
+.label {
+    -fx-text-fill: -c-text;
+}
+
+.scroll-pane,
+.scroll-pane > .viewport {
     -fx-background-color: transparent;
     -fx-background: transparent;
     -fx-border-color: transparent;
 }
 
-.scroll-pane > .viewport {
+.scroll-bar:vertical {
     -fx-background-color: transparent;
+    -fx-pref-width: 10;
 }
 
-/* ---------- Tipografi & Hierarki ---------- */
-.brand-title {
-    -fx-font-size: 22px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #0D6E4E;
+.scroll-bar .thumb {
+    -fx-background-color: -c-line-strong;
+    -fx-background-radius: 12;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-pref-height: 0;
+    -fx-padding: 0;
+}
+
+/* ---------- Tipografi ---------- */
+.brand {
+    -fx-font-family: "Nunito ExtraBold";
+    -fx-font-size: 18px;
+    -fx-text-fill: -c-text;
+}
+
+.brand-mark {
+    -fx-background-color: -c-primary;
+    -fx-background-radius: 10;
+    -fx-min-width: 30;
+    -fx-min-height: 30;
+    -fx-max-width: 30;
+    -fx-max-height: 30;
+    -fx-alignment: center;
+    -fx-font-family: "Nunito ExtraBold";
+    -fx-font-size: 16px;
+    -fx-text-fill: -c-on-primary;
 }
 
 .page-title {
-    -fx-font-size: 21px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #0F172A;
+    -fx-font-family: "Nunito ExtraBold";
+    -fx-font-size: 24px;
+    -fx-text-fill: -c-text;
 }
 
 .section-title {
-    -fx-font-size: 14.5px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #0F172A;
+    -fx-font-family: "Nunito ExtraBold";
+    -fx-font-size: 15px;
+    -fx-text-fill: -c-text;
 }
 
 .subtitle {
     -fx-font-size: 13px;
-    -fx-text-fill: #475569;
+    -fx-font-weight: normal;
+    -fx-text-fill: -c-muted;
 }
 
 .form-label {
-    -fx-font-size: 12.5px;
+    -fx-font-size: 13px;
     -fx-font-weight: bold;
-    -fx-text-fill: #334155;
+    -fx-text-fill: -c-text;
 }
 
 .helper-text {
-    -fx-font-size: 11.5px;
-    -fx-text-fill: #64748B;
-}
-
-.bento-label {
     -fx-font-size: 12px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #475569;
-}
-
-.bento-label-light {
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #D1FAE5;
-}
-
-.bento-metric {
-    -fx-font-family: "Consolas", "Segoe UI", monospace;
-    -fx-font-size: 24px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #0F172A;
-}
-
-.bento-metric-light {
-    -fx-font-family: "Consolas", "Segoe UI", monospace;
-    -fx-font-size: 24px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #FFFFFF;
-}
-
-.bento-meta-light {
-    -fx-font-size: 12px;
-    -fx-text-fill: #ECFDF5;
-}
-
-.money-value {
-    -fx-font-family: "Consolas", "Segoe UI", monospace;
-    -fx-font-weight: bold;
-    -fx-text-fill: #0F172A;
-    -fx-alignment: CENTER_RIGHT;
+    -fx-font-weight: normal;
+    -fx-text-fill: -c-muted;
 }
 
 .detail-key {
-    -fx-font-size: 11.5px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #64748B;
+    -fx-font-size: 12px;
+    -fx-font-weight: normal;
+    -fx-text-fill: -c-muted;
 }
 
 .detail-val {
-    -fx-font-size: 13px;
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
-    -fx-text-fill: #0F172A;
+    -fx-text-fill: -c-text;
 }
 
-/* ---------- Struktur Layout & Bento Cards ---------- */
-.app-topbar {
-    -fx-background-color: #FFFFFF;
-    -fx-border-color: transparent transparent #E2E8F0 transparent;
-    -fx-border-width: 0 0 1 0;
-    -fx-padding: 14 24 14 24;
-    -fx-alignment: CENTER_LEFT;
+.metric {
+    -fx-font-family: "Nunito ExtraBold";
+    -fx-font-size: 20px;
+    -fx-text-fill: -c-text;
 }
 
-.app-sidebar {
-    -fx-background-color: #FFFFFF;
-    -fx-border-color: transparent #E2E8F0 transparent transparent;
-    -fx-border-width: 0 1 0 0;
-    -fx-padding: 20 14 20 14;
-    -fx-pref-width: 240;
+/* Nomor langkah di judul bagian: menunjukkan urutan alur kerja. */
+.step-number {
+    -fx-background-color: -c-primary;
+    -fx-background-radius: 12;
+    -fx-min-width: 26;
+    -fx-min-height: 26;
+    -fx-max-width: 26;
+    -fx-max-height: 26;
+    -fx-alignment: center;
+    -fx-font-family: "Nunito ExtraBold";
+    -fx-font-size: 13px;
+    -fx-text-fill: -c-on-primary;
 }
 
-.bento-card {
-    -fx-background-color: #FFFFFF;
-    -fx-border-color: #E2E8F0;
-    -fx-border-width: 1;
-    -fx-border-radius: 14;
-    -fx-background-radius: 14;
-    -fx-padding: 18 20 18 20;
-    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.05), 14, 0, 0, 4);
+.step-number-off {
+    -fx-background-color: -c-surface-soft;
+    -fx-border-color: -c-line-strong;
+    -fx-border-radius: 12;
+    -fx-text-fill: -c-muted;
 }
 
-.bento-card-emerald {
-    -fx-background-color: #0D6E4E;
-    -fx-border-color: #0B5E42;
-    -fx-border-width: 1;
-    -fx-border-radius: 14;
-    -fx-background-radius: 14;
-    -fx-padding: 18 20 18 20;
-    -fx-effect: dropshadow(gaussian, rgba(13, 110, 78, 0.18), 16, 0, 0, 5);
+/* ---------- App bar & tab navigasi ---------- */
+.app-bar {
+    -fx-background-color: -c-surface;
+    -fx-border-color: transparent transparent -c-line transparent;
+    -fx-border-width: 0 0 2 0;
+    -fx-padding: 10 20 10 20;
+    -fx-spacing: 10;
+    -fx-alignment: center-left;
+}
+
+.nav-tab {
+    -fx-background-color: transparent;
+    -fx-background-radius: 12;
+    -fx-text-fill: -c-muted;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+    -fx-border-color: transparent;
+    -fx-border-width: 2;
+    -fx-border-radius: 12;
+    -fx-padding: 8 12 8 12;
+    -fx-cursor: hand;
+}
+
+.nav-tab:hover {
+    -fx-background-color: -c-surface-soft;
+    -fx-text-fill: -c-text;
+}
+
+.nav-tab-active,
+.nav-tab-active:hover {
+    -fx-background-color: -c-info-bg;
+    -fx-text-fill: -c-accent-text;
+    -fx-border-color: -c-accent;
+}
+
+.user-name {
+    -fx-font-weight: bold;
+    -fx-text-fill: -c-text;
+}
+
+.user-role {
+    -fx-font-size: 12px;
+    -fx-font-weight: normal;
+    -fx-text-fill: -c-muted;
+}
+
+/* ---------- Kartu & permukaan ---------- */
+.page {
+    -fx-padding: 30 20 40 20;
+    -fx-spacing: 20;
+    -fx-max-width: 900;
 }
 
 .card {
-    -fx-background-color: #FFFFFF;
-    -fx-border-color: #E2E8F0;
-    -fx-border-width: 1;
-    -fx-border-radius: 14;
-    -fx-background-radius: 14;
-    -fx-padding: 22;
-    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.05), 14, 0, 0, 4);
+    -fx-background-color: -c-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -c-line;
+    -fx-border-width: 2;
+    -fx-border-radius: 12;
+    -fx-padding: 20;
+    -fx-spacing: 16;
 }
 
-.card-compact {
-    -fx-background-color: #FFFFFF;
-    -fx-border-color: #E2E8F0;
-    -fx-border-width: 1;
-    -fx-border-radius: 14;
-    -fx-background-radius: 14;
-    -fx-padding: 16 20 16 20;
-    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.04), 10, 0, 0, 3);
+.card-flat {
+    -fx-background-color: -c-surface-soft;
+    -fx-background-radius: 12;
+    -fx-padding: 14 16 14 16;
 }
 
-/* ---------- Horizontal 5-Step Stepper ---------- */
-.step-item {
-    -fx-background-color: #F8FAFC;
-    -fx-border-color: #E2E8F0;
-    -fx-border-width: 1;
-    -fx-border-radius: 10;
-    -fx-background-radius: 10;
-    -fx-padding: 8 12 8 12;
+.auth-card {
+    -fx-background-color: -c-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -c-line;
+    -fx-border-width: 2;
+    -fx-border-radius: 12;
+    -fx-padding: 30;
+    -fx-effect: dropshadow(gaussian, rgba(28, 176, 246, 0.18), 5, 0, 0, 0);
 }
 
-.step-item-done {
-    -fx-background-color: #ECFDF5;
-    -fx-border-color: #A7F3D0;
-    -fx-border-width: 1;
-    -fx-border-radius: 10;
-    -fx-background-radius: 10;
-    -fx-padding: 8 12 8 12;
+.divider {
+    -fx-background-color: -c-line;
+    -fx-min-height: 2;
+    -fx-max-height: 2;
 }
 
-.step-item-active {
-    -fx-background-color: #0D6E4E;
-    -fx-border-color: #0D6E4E;
-    -fx-border-width: 1;
-    -fx-border-radius: 10;
-    -fx-background-radius: 10;
-    -fx-padding: 8 12 8 12;
+/* Baris daftar tugas/pembiayaan di beranda. */
+.list-row {
+    -fx-background-color: -c-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -c-line;
+    -fx-border-width: 2;
+    -fx-border-radius: 12;
+    -fx-padding: 14 16 14 16;
+    -fx-spacing: 14;
+    -fx-alignment: center-left;
 }
 
-.step-text-pending {
-    -fx-font-size: 12px;
+.list-row-title {
+    -fx-font-size: 14px;
     -fx-font-weight: bold;
-    -fx-text-fill: #64748B;
+    -fx-text-fill: -c-text;
 }
 
-.step-text-done {
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #047857;
+.empty-state {
+    -fx-background-color: -c-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -c-line-strong;
+    -fx-border-style: segments(6, 6);
+    -fx-border-width: 2;
+    -fx-border-radius: 12;
+    -fx-padding: 24;
+    -fx-alignment: center;
 }
 
-.step-text-active {
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #FFFFFF;
+/* Progres 5 tahap per baris: pengajuan, analisis, keputusan, akad, berjalan. */
+.progress-seg {
+    -fx-background-color: #e5eef3;
+    -fx-background-radius: 12;
+    -fx-min-height: 6;
+    -fx-max-height: 6;
+    -fx-pref-width: 22;
 }
 
-/* ---------- Input & Kontrol Form ---------- */
+.progress-seg-done {
+    -fx-background-color: -c-primary-edge;
+}
+
+/* ---------- Input ---------- */
 .text-field,
 .password-field,
 .text-area,
 .combo-box,
-.date-picker {
-    -fx-background-color: #F8FAFC;
-    -fx-border-color: #CBD5E1;
-    -fx-border-width: 1;
-    -fx-border-radius: 8;
+.date-picker,
+.spinner {
+    -fx-background-color: -c-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -c-line-strong;
+    -fx-border-width: 2;
+    -fx-border-radius: 12;
+    -fx-text-fill: -c-text;
+    -fx-prompt-text-fill: #8a8a8a;
+    -fx-font-weight: bold;
+}
+
+.text-field,
+.password-field {
+    -fx-padding: 9 12 9 12;
+}
+
+.text-area .content {
+    -fx-background-color: transparent;
+    -fx-padding: 6 8 6 8;
+}
+
+.text-area .scroll-pane,
+.text-area .viewport {
+    -fx-background-color: transparent;
+}
+
+.combo-box,
+.date-picker,
+.spinner {
+    -fx-padding: 2;
+}
+
+.combo-box .list-cell {
+    -fx-text-fill: -c-text;
+    -fx-padding: 7 10 7 10;
+    -fx-font-weight: bold;
+}
+
+.combo-box .arrow-button,
+.date-picker .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.combo-box .arrow,
+.date-picker .arrow,
+.spinner .increment-arrow,
+.spinner .decrement-arrow {
+    -fx-background-color: -c-muted;
+}
+
+.date-picker .text-field,
+.spinner .text-field,
+.combo-box .text-field {
+    -fx-background-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 7 10 7 10;
+}
+
+.spinner .increment-arrow-button,
+.spinner .decrement-arrow-button {
+    -fx-background-color: transparent;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: -c-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -c-line-strong;
+    -fx-border-width: 2;
+    -fx-border-radius: 12;
+    -fx-padding: 4;
+}
+
+.combo-box-popup .list-cell {
+    -fx-background-color: transparent;
     -fx-background-radius: 8;
-    -fx-padding: 8 12 8 12;
-    -fx-text-fill: #0F172A;
+    -fx-padding: 8 10 8 10;
+}
+
+.combo-box-popup .list-cell:hover,
+.combo-box-popup .list-cell:filled:selected {
+    -fx-background-color: -c-info-bg;
+    -fx-text-fill: -c-accent-text;
 }
 
 .text-field:focused,
 .password-field:focused,
 .text-area:focused,
 .combo-box:focused,
-.date-picker:focused {
-    -fx-background-color: #FFFFFF;
-    -fx-border-color: #0D6E4E;
-    -fx-border-width: 1.5;
+.date-picker:focused,
+.spinner:focused {
+    -fx-border-color: -c-accent;
+}
+
+/* Field terkunci tampil sebagai teks biasa (mis. identitas KTP yang sudah terdaftar). */
+.text-field:disabled,
+.text-area:disabled,
+.combo-box:disabled,
+.date-picker:disabled,
+.spinner:disabled {
+    -fx-opacity: 1;
+    -fx-background-color: -c-surface-soft;
+    -fx-border-color: transparent;
+}
+
+.combo-box:disabled .list-cell,
+.date-picker:disabled .text-field,
+.spinner:disabled .text-field {
+    -fx-opacity: 1;
+    -fx-text-fill: -c-text;
+}
+
+.combo-box:disabled .arrow-button,
+.date-picker:disabled .arrow-button,
+.spinner:disabled .increment-arrow-button,
+.spinner:disabled .decrement-arrow-button {
+    -fx-opacity: 0;
 }
 
 .field-error {
-    -fx-border-color: #DC2626;
-    -fx-border-width: 1.5;
-    -fx-background-color: #FEF2F2;
+    -fx-border-color: -c-err-edge;
+    -fx-background-color: #fff6f6;
 }
 
 .field-warning {
-    -fx-border-color: #D97706;
-    -fx-border-width: 1.5;
-    -fx-background-color: #FFFBEB;
+    -fx-border-color: -c-warn-edge;
+    -fx-background-color: #fffbef;
+}
+
+.money-value {
+    -fx-alignment: center-right;
+}
+
+.check-box,
+.radio-button {
+    -fx-text-fill: -c-text;
+    -fx-font-weight: bold;
+}
+
+.check-box .box,
+.radio-button .radio {
+    -fx-background-color: -c-surface;
+    -fx-border-color: -c-line-strong;
+    -fx-border-width: 2;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+
+.radio-button .radio {
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+}
+
+.check-box:selected .box,
+.radio-button:selected .radio {
+    -fx-background-color: -c-primary;
+    -fx-border-color: -c-primary-edge;
+}
+
+.check-box:selected .mark,
+.radio-button:selected .dot {
+    -fx-background-color: -c-on-primary;
+}
+
+/* Pilihan berbentuk kartu (jenis akad, hasil keputusan). */
+.choice-card {
+    -fx-background-color: -c-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -c-line-strong;
+    -fx-border-width: 2;
+    -fx-border-radius: 12;
+    -fx-padding: 14 16 14 16;
+    -fx-cursor: hand;
+    -fx-max-width: Infinity;
+    -fx-alignment: top-left;
+}
+
+.choice-card:hover {
+    -fx-border-color: -c-accent;
+}
+
+.choice-card:selected {
+    -fx-background-color: #f1fde6;
+    -fx-border-color: -c-primary-edge;
 }
 
 /* ---------- Tombol ---------- */
-.btn-primary {
-    -fx-background-color: #0D6E4E;
-    -fx-text-fill: #FFFFFF;
+.button {
     -fx-font-weight: bold;
-    -fx-padding: 9 18 9 18;
-    -fx-background-radius: 8;
+    -fx-font-size: 13px;
     -fx-cursor: hand;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-min-height: 40;
+}
+
+.btn-primary {
+    -fx-background-color: -c-primary-edge, -c-primary;
+    -fx-background-insets: 0, 0 0 3 0;
+    -fx-text-fill: -c-on-primary;
+    -fx-font-family: "Nunito ExtraBold";
+    -fx-padding: 10 20 13 20;
 }
 
 .btn-primary:hover {
-    -fx-background-color: #09523A;
+    -fx-background-color: -c-primary-edge, -c-primary-hover;
+}
+
+.btn-primary:pressed {
+    -fx-background-insets: 0, 2 0 1 0;
+    -fx-translate-y: 1;
 }
 
 .btn-secondary {
-    -fx-background-color: #FFFFFF;
-    -fx-text-fill: #0F172A;
-    -fx-border-color: #CBD5E1;
-    -fx-border-width: 1;
-    -fx-border-radius: 8;
-    -fx-background-radius: 8;
-    -fx-font-weight: bold;
-    -fx-padding: 8 14 8 14;
-    -fx-cursor: hand;
+    -fx-background-color: -c-line-strong, -c-surface;
+    -fx-background-insets: 0, 2 2 4 2;
+    -fx-text-fill: -c-accent-text;
+    -fx-padding: 10 18 13 18;
 }
 
 .btn-secondary:hover {
-    -fx-background-color: #F8FAFC;
-    -fx-border-color: #0D6E4E;
-    -fx-text-fill: #0D6E4E;
+    -fx-background-color: -c-accent, -c-surface-soft;
+}
+
+.btn-secondary:pressed {
+    -fx-translate-y: 1;
 }
 
 .btn-danger {
-    -fx-background-color: #DC2626;
-    -fx-text-fill: #FFFFFF;
-    -fx-font-weight: bold;
-    -fx-padding: 9 18 9 18;
-    -fx-background-radius: 8;
-    -fx-cursor: hand;
+    -fx-background-color: transparent;
+    -fx-text-fill: -c-err-text;
+    -fx-border-color: -c-err-edge;
+    -fx-border-width: 2;
+    -fx-padding: 9 16 9 16;
 }
 
 .btn-danger:hover {
-    -fx-background-color: #B91C1C;
+    -fx-background-color: -c-err-bg;
 }
 
-.nav-button {
+/* Tautan: dipakai untuk aksi tersier seperti "Isi data contoh". Digarisbawahi karena kontras aksen rendah. */
+.btn-link {
     -fx-background-color: transparent;
-    -fx-text-fill: #475569;
-    -fx-alignment: CENTER_LEFT;
-    -fx-padding: 10 14 10 14;
-    -fx-background-radius: 8;
-    -fx-font-weight: bold;
-    -fx-cursor: hand;
-    -fx-max-width: Infinity;
+    -fx-text-fill: -c-accent-text;
+    -fx-underline: true;
+    -fx-padding: 6 4 6 4;
+    -fx-min-height: 32;
 }
 
-.nav-button:hover {
-    -fx-background-color: #F1F5F9;
-    -fx-text-fill: #0F172A;
+.btn-link:hover {
+    -fx-text-fill: -c-text;
 }
 
-.nav-button-active {
-    -fx-background-color: #ECFDF5;
-    -fx-text-fill: #0D6E4E;
-    -fx-border-color: #A7F3D0;
-    -fx-border-width: 1;
-    -fx-border-radius: 8;
+.button:disabled {
+    -fx-opacity: 0.45;
 }
 
-/* ---------- Pill Badge Status ---------- */
+/* Fokus keyboard: lapisan tepi tombol berubah biru aksen (DESIGN.md: focus ring aksen). */
+.btn-primary:focused {
+    -fx-background-color: -c-accent, -c-primary;
+    -fx-background-insets: -2, 0 0 3 0;
+}
+
+.btn-secondary:focused {
+    -fx-background-color: -c-accent, -c-surface;
+}
+
+.btn-link:focused {
+    -fx-text-fill: -c-text;
+}
+
+/* Tab yang terfokus cukup digarisbawahi supaya tidak tertukar dengan tab aktif. */
+.nav-tab:focused {
+    -fx-underline: true;
+}
+
+.choice-card:focused {
+    -fx-border-color: -c-accent;
+    -fx-border-width: 2;
+    -fx-border-radius: 12;
+}
+
+/* ---------- Status pill ---------- */
 .badge {
     -fx-padding: 4 10 4 10;
-    -fx-background-radius: 999;
-    -fx-border-radius: 999;
-    -fx-border-width: 1;
-    -fx-font-size: 11px;
+    -fx-background-radius: 12;
+    -fx-font-size: 12px;
     -fx-font-weight: bold;
 }
 
 .badge-success {
-    -fx-background-color: #ECFDF5;
-    -fx-text-fill: #047857;
-    -fx-border-color: #A7F3D0;
+    -fx-background-color: -c-ok-bg;
+    -fx-text-fill: -c-ok-text;
 }
 
 .badge-warning {
-    -fx-background-color: #FFFBEB;
-    -fx-text-fill: #B45309;
-    -fx-border-color: #FDE68A;
+    -fx-background-color: -c-warn-bg;
+    -fx-text-fill: -c-warn-text;
 }
 
 .badge-error {
-    -fx-background-color: #FEF2F2;
-    -fx-text-fill: #B91C1C;
-    -fx-border-color: #FECACA;
+    -fx-background-color: -c-err-bg;
+    -fx-text-fill: -c-err-text;
 }
 
 .badge-info {
-    -fx-background-color: #EFF6FF;
-    -fx-text-fill: #1D4ED8;
-    -fx-border-color: #BFDBFE;
-}
-
-.badge-emerald-solid {
-    -fx-background-color: #10B981;
-    -fx-text-fill: #FFFFFF;
-    -fx-border-color: #10B981;
+    -fx-background-color: -c-info-bg;
+    -fx-text-fill: -c-info-text;
 }
 
 .badge-neutral {
-    -fx-background-color: #F1F5F9;
-    -fx-text-fill: #475569;
-    -fx-border-color: #CBD5E1;
+    -fx-background-color: #eef2f4;
+    -fx-text-fill: #555555;
 }
 
-/* ---------- Panel Validasi UI ---------- */
+/* ---------- Panel hasil validasi ---------- */
 .validation-panel {
-    -fx-background-color: #FFFFFF;
-    -fx-border-color: #E2E8F0;
-    -fx-border-width: 1;
-    -fx-border-radius: 14;
-    -fx-background-radius: 14;
-    -fx-padding: 16 18 16 18;
     -fx-spacing: 10;
-    -fx-effect: dropshadow(gaussian, rgba(15, 23, 42, 0.05), 12, 0, 0, 3);
+}
+
+.validation-item {
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-border-width: 2;
+    -fx-padding: 12 14 12 14;
+    -fx-spacing: 6;
 }
 
 .validation-item-error {
-    -fx-background-color: #FEF2F2;
-    -fx-border-color: #DC2626;
-    -fx-border-width: 0 0 0 3.5;
-    -fx-padding: 10 12 10 12;
-    -fx-background-radius: 6;
+    -fx-background-color: -c-err-bg;
+    -fx-border-color: -c-err-edge;
 }
 
 .validation-item-warning {
-    -fx-background-color: #FFFBEB;
-    -fx-border-color: #D97706;
-    -fx-border-width: 0 0 0 3.5;
-    -fx-padding: 10 12 10 12;
-    -fx-background-radius: 6;
+    -fx-background-color: -c-warn-bg;
+    -fx-border-color: -c-warn-edge;
 }
 
-.validation-item-eskalasi {
-    -fx-background-color: #EFF6FF;
-    -fx-border-color: #2563EB;
-    -fx-border-width: 0 0 0 3.5;
-    -fx-padding: 10 12 10 12;
-    -fx-background-radius: 6;
+.validation-item-eskalasi,
+.validation-item-info {
+    -fx-background-color: -c-info-bg;
+    -fx-border-color: -c-accent;
 }
 
-/* ---------- Tabel Data Finansial Modern ---------- */
+.validation-item-sukses {
+    -fx-background-color: -c-ok-bg;
+    -fx-border-color: -c-primary-edge;
+}
+
+.validation-title {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -c-text;
+}
+
+.validation-code {
+    -fx-font-size: 11px;
+    -fx-font-weight: normal;
+    -fx-text-fill: -c-muted;
+}
+
+.validation-message {
+    -fx-font-weight: normal;
+    -fx-text-fill: -c-text;
+}
+
+/* ---------- Tabel ---------- */
 .table-view {
-    -fx-background-color: transparent;
-    -fx-border-color: transparent;
-    -fx-padding: 0;
+    -fx-background-color: -c-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -c-line;
+    -fx-border-width: 2;
+    -fx-border-radius: 12;
+    -fx-padding: 2;
+    -fx-selection-bar: #f1fde6;
+    -fx-selection-bar-non-focused: #f1fde6;
 }
 
 .table-view:focused {
-    -fx-background-color: transparent;
-    -fx-border-color: transparent;
+    -fx-border-color: -c-line-strong;
 }
 
 .table-view .column-header-background {
-    -fx-background-color: #F8FAFC;
-    -fx-background-radius: 8 8 0 0;
-    -fx-border-color: transparent transparent #E2E8F0 transparent;
-    -fx-border-width: 0 0 1 0;
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent -c-line transparent;
+    -fx-border-width: 0 0 2 0;
 }
 
 .table-view .column-header,
 .table-view .filler {
     -fx-background-color: transparent;
     -fx-border-color: transparent;
-    -fx-size: 38px;
+    -fx-size: 36px;
 }
 
 .table-view .column-header .label {
+    -fx-font-size: 12px;
     -fx-font-weight: bold;
-    -fx-text-fill: #475569;
-    -fx-font-size: 11.5px;
-    -fx-alignment: CENTER_LEFT;
+    -fx-text-fill: -c-muted;
+    -fx-alignment: center-left;
 }
 
 .table-view .table-row-cell {
-    -fx-background-color: #FFFFFF;
-    -fx-border-color: transparent transparent #F1F5F9 transparent;
+    -fx-background-color: -c-surface;
+    -fx-border-color: transparent transparent #eef6fb transparent;
     -fx-border-width: 0 0 1 0;
-    -fx-cell-size: 48px;
+    -fx-cell-size: 44px;
 }
 
 .table-view .table-row-cell:empty {
@@ -442,26 +706,55 @@
 }
 
 .table-view .table-row-cell:filled:hover {
-    -fx-background-color: #F8FAFC;
+    -fx-background-color: -c-surface-soft;
 }
 
 .table-view .table-row-cell:filled:selected {
-    -fx-background-color: #ECFDF5;
+    -fx-background-color: #f1fde6;
 }
 
 .table-view .table-row-cell:filled:selected .table-cell {
-    -fx-text-fill: #0F172A;
+    -fx-text-fill: -c-text;
 }
 
 .table-view .table-cell {
-    -fx-padding: 10 12 10 12;
+    -fx-padding: 8 10 8 10;
     -fx-border-color: transparent;
-    -fx-text-fill: #0F172A;
-    -fx-alignment: CENTER_LEFT;
+    -fx-text-fill: -c-text;
+    -fx-alignment: center-left;
+}
+
+.table-view .placeholder .label {
+    -fx-font-weight: normal;
+    -fx-text-fill: -c-muted;
 }
 
 .table-column-right {
-    -fx-alignment: CENTER_RIGHT;
-    -fx-font-family: "Consolas", "Segoe UI", monospace;
+    -fx-alignment: center-right;
+}
+
+/* ---------- Popup kalender ---------- */
+.date-picker-popup {
+    -fx-background-color: -c-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -c-line-strong;
+    -fx-border-radius: 12;
+    -fx-border-width: 2;
+}
+
+.date-picker-popup .month-year-pane {
+    -fx-background-color: -c-surface-soft;
+    -fx-background-radius: 12 12 0 0;
+}
+
+.date-picker-popup .selected {
+    -fx-background-color: -c-primary;
+    -fx-text-fill: -c-on-primary;
+}
+
+.tooltip {
+    -fx-background-color: -c-text;
+    -fx-background-radius: 8;
+    -fx-text-fill: #ffffff;
     -fx-font-weight: bold;
 }

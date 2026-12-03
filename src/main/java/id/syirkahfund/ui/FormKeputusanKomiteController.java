@@ -4,28 +4,33 @@ import id.syirkahfund.domain.bagihasil.JenisMetodeBagiHasil;
 import id.syirkahfund.domain.common.DomainException;
 import id.syirkahfund.domain.common.Money;
 import id.syirkahfund.domain.common.Nisbah;
+import id.syirkahfund.domain.pengajuan.HasilAnalisis;
 import id.syirkahfund.domain.pengajuan.HasilKeputusan;
 import id.syirkahfund.domain.pengajuan.KeputusanKomite;
 import id.syirkahfund.domain.pengajuan.Pengajuan;
+import id.syirkahfund.domain.pengajuan.Skor5C;
 import id.syirkahfund.domain.pengguna.AnggotaKomite;
 import id.syirkahfund.domain.pengguna.Pengguna;
 import id.syirkahfund.domain.validasi.HasilValidasi;
 import id.syirkahfund.domain.validasi.TingkatWewenang;
-import id.syirkahfund.ui.SesiSementara.BarisRingkasanPembiayaan;
+import id.syirkahfund.ui.komponen.AppBar;
 import id.syirkahfund.ui.komponen.MoneyField;
 import id.syirkahfund.ui.komponen.PercentField;
+import id.syirkahfund.ui.komponen.Tampilan;
 import id.syirkahfund.ui.komponen.ValidationPanel;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
-import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.VBox;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -33,169 +38,165 @@ import java.util.List;
 
 /**
  * Controller Form 6 (Antrean dan Keputusan Komite Pembiayaan).
- * Controller tipis: menampilkan antrean status {@code DIANALISIS}, membaca keputusan komite,
- * dan mendelegasikan proses validasi wewenang & maker-checker ke {@code KeputusanService}.
+ * Controller tipis: menampilkan antrean status {@code DIANALISIS} beserta hasil analisis AO, membaca keputusan
+ * komite, dan mendelegasikan validasi wewenang & maker-checker ke {@code KeputusanService}.
  */
-public class FormKeputusanKomiteController implements LayarController {
+public class FormKeputusanKomiteController implements LayarController, PilihItem {
 
-    @FXML private Label userNameLabel;
+    private static final int TINGGI_BARIS = 44;
+
+    @FXML private AppBar appBar;
     @FXML private ValidationPanel validationPanel;
-    @FXML private Label wewenangBadge;
+    @FXML private ValidationPanel temuanAnalisisPanel;
 
-    @FXML private TableView<BarisRingkasanPembiayaan> antreanTable;
-    @FXML private TableColumn<BarisRingkasanPembiayaan, String> colKode;
-    @FXML private TableColumn<BarisRingkasanPembiayaan, String> colNasabah;
-    @FXML private TableColumn<BarisRingkasanPembiayaan, String> colAkad;
-    @FXML private TableColumn<BarisRingkasanPembiayaan, String> colPlafon;
-    @FXML private TableColumn<BarisRingkasanPembiayaan, String> colTenor;
-    @FXML private TableColumn<BarisRingkasanPembiayaan, String> colStatus;
+    @FXML private TableView<Pengajuan> antreanTable;
+    @FXML private TableColumn<Pengajuan, String> colNasabah;
+    @FXML private TableColumn<Pengajuan, String> colAkad;
+    @FXML private TableColumn<Pengajuan, String> colPlafon;
+    @FXML private TableColumn<Pengajuan, String> colTenor;
 
+    @FXML private VBox ringkasanCard;
     @FXML private Label ringkasanJudulLabel;
-    @FXML private Label ringkasanStatusBadge;
-    @FXML private Label ringkasanNasabahLabel;
+    @FXML private Label wewenangBadge;
     @FXML private Label ringkasanPlafonLabel;
+    @FXML private Label ringkasanLabaLabel;
     @FXML private Label ringkasanNisbahLabel;
+    @FXML private Label ringkasanSkorLabel;
     @FXML private Label ringkasanCatatanLabel;
 
+    @FXML private VBox keputusanCard;
     @FXML private RadioButton setujuRadio;
     @FXML private RadioButton revisiRadio;
     @FXML private RadioButton tolakRadio;
+    @FXML private GridPane finalGrid;
     @FXML private MoneyField plafonFinalField;
     @FXML private ComboBox<JenisMetodeBagiHasil> metodeFinalCombo;
     @FXML private PercentField nisbahFinalField;
+    @FXML private Label alasanLabel;
     @FXML private TextArea alasanArea;
+    @FXML private Button simpanButton;
 
-    private SceneManager sceneManager;
     private AppServices services;
     private Pengguna penggunaAktif;
 
     @FXML
     private void initialize() {
-        colKode.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().kode()));
-        colNasabah.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().namaNasabahUsaha()));
-        colAkad.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().jenisAkad()));
-        colPlafon.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().plafonFormatted()));
-        colTenor.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().tenor()));
-        colStatus.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().status()));
+        colNasabah.setCellValueFactory(c -> new SimpleStringProperty(
+                c.getValue().getNasabah().getNama() + " · " + c.getValue().getUsaha().getNama()));
+        colAkad.setCellValueFactory(c -> new SimpleStringProperty(Tampilan.rapi(c.getValue().getJenisAkad())));
+        colPlafon.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getPlafonDiminta().format()));
+        colTenor.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTenorBulan() + " bulan"));
         colPlafon.getStyleClass().add("table-column-right");
 
-        colStatus.setCellFactory(col -> new TableCell<>() {
-            @Override
-            protected void updateItem(String status, boolean empty) {
-                super.updateItem(status, empty);
-                if (empty || status == null) {
-                    setGraphic(null);
-                    setText(null);
-                } else {
-                    Label badge = new Label(status);
-                    badge.getStyleClass().addAll("badge", "badge-warning");
-                    setGraphic(badge);
-                    setText(null);
-                }
-            }
-        });
-
-        antreanTable.setFixedCellSize(48);
-        antreanTable.prefHeightProperty().bind(
-                Bindings.size(antreanTable.getItems()).multiply(48).add(42)
-        );
+        antreanTable.setFixedCellSize(TINGGI_BARIS);
+        antreanTable.prefHeightProperty().bind(Bindings.max(2, Bindings.size(antreanTable.getItems()))
+                .multiply(TINGGI_BARIS).add(52));
         antreanTable.minHeightProperty().bind(antreanTable.prefHeightProperty());
-
-        antreanTable.getSelectionModel().selectedItemProperty().addListener((obs, lama, baru) -> {
-            renderRingkasan(baru);
-        });
+        antreanTable.getSelectionModel().selectedItemProperty()
+                .addListener((obs, lama, baru) -> renderRingkasan(baru));
 
         metodeFinalCombo.setItems(FXCollections.observableArrayList(JenisMetodeBagiHasil.values()));
         metodeFinalCombo.setValue(JenisMetodeBagiHasil.REVENUE_SHARING);
+        Tampilan.pasangKonverter(metodeFinalCombo);
         setujuRadio.setSelected(true);
+        handleUbahKeputusan();
     }
 
     @Override
     public void aturKonteks(SceneManager sceneManager, AppServices services) {
-        this.sceneManager = sceneManager;
         this.services = services;
-        this.penggunaAktif = ambilPenggunaAktif();
+        this.penggunaAktif = services.authService().getPenggunaAktif();
 
         if (penggunaAktif == null) {
             sceneManager.tampilkan("login.fxml");
             return;
         }
-        userNameLabel.setText(penggunaAktif.getNama());
+        appBar.pasang(sceneManager, services);
         muatAntreanKomite();
     }
 
-    private Pengguna ambilPenggunaAktif() {
-        return services.authService().getPenggunaAktif();
+    @Override
+    public void pilih(String id) {
+        antreanTable.getItems().stream().filter(p -> p.getId().equals(id)).findFirst()
+                .ifPresent(p -> antreanTable.getSelectionModel().select(p));
     }
 
     private void muatAntreanKomite() {
-        List<BarisRingkasanPembiayaan> daftar = List.of();
+        List<Pengajuan> antrean = List.of();
         try {
-            List<Pengajuan> antrean = services.keputusanService().antreanKomite();
-            daftar = antrean.stream()
-                    .map(p -> new BarisRingkasanPembiayaan(
-                            p.getId(),
-                            p.getNasabah().getNama() + " — " + p.getUsaha().getNama(),
-                            p.getJenisAkad().name(),
-                            p.getPlafonDiminta().format(),
-                            p.getTenorBulan() + " bln",
-                            p.getStatus().name(),
-                            "Usulan AO",
-                            p.getModalNasabah().format(),
-                            "",
-                            "Menunggu Komite",
-                            "",
-                            "Tujuan: " + p.getTujuan().name()
-                    ))
-                    .toList();
+            antrean = services.keputusanService().antreanKomite();
         } catch (DomainException domainEx) {
             validationPanel.tampilkanException(domainEx);
         }
-
-        antreanTable.setItems(FXCollections.observableArrayList(daftar));
-        if (!daftar.isEmpty()) {
+        antreanTable.setItems(FXCollections.observableArrayList(antrean));
+        if (!antrean.isEmpty()) {
             antreanTable.getSelectionModel().selectFirst();
         } else {
             renderRingkasan(null);
         }
     }
 
-    private void renderRingkasan(BarisRingkasanPembiayaan baris) {
-        if (baris == null) {
-            ringkasanJudulLabel.setText("Ringkasan Analisis AO");
-            ringkasanStatusBadge.setText("-");
-            ringkasanNasabahLabel.setText("-");
-            ringkasanPlafonLabel.setText("-");
-            ringkasanNisbahLabel.setText("-");
-            ringkasanCatatanLabel.setText("Belum ada pengajuan terpilih pada antrean komite.");
-            wewenangBadge.setText("Matriks Wewenang: -");
+    private void renderRingkasan(Pengajuan p) {
+        boolean ada = p != null;
+        ringkasanCard.setVisible(ada);
+        ringkasanCard.setManaged(ada);
+        keputusanCard.setDisable(!ada);
+        temuanAnalisisPanel.bersihkan();
+        if (!ada) {
             return;
         }
 
-        ringkasanJudulLabel.setText("Ringkasan Analisis • " + baris.kode());
-        ringkasanStatusBadge.setText(baris.status());
-        ringkasanNasabahLabel.setText(baris.namaNasabahUsaha());
-        ringkasanPlafonLabel.setText(baris.jenisAkad() + " • " + baris.plafonFormatted() + " (" + baris.tenor() + ")");
-        ringkasanNisbahLabel.setText(baris.infoNisbah() + " • " + baris.infoBagiHasilAtauJatuhTempo());
-        ringkasanCatatanLabel.setText(baris.catatan());
+        ringkasanJudulLabel.setText(p.getNasabah().getNama() + " · " + p.getUsaha().getNama());
+        HasilAnalisis a = p.getAnalisis();
+        if (a == null) {
+            ringkasanPlafonLabel.setText(p.getPlafonDiminta().format());
+            ringkasanLabaLabel.setText("-");
+            ringkasanNisbahLabel.setText("-");
+            ringkasanSkorLabel.setText("-");
+            ringkasanCatatanLabel.setText("Belum ada hasil analisis AO.");
+        } else {
+            Skor5C skor = a.getSkor();
+            ringkasanPlafonLabel.setText(a.getPlafonUsulan().format());
+            ringkasanLabaLabel.setText(a.getLabaBersihTerverifikasi().format());
+            ringkasanNisbahLabel.setText(a.getNisbahUsulan().toString());
+            ringkasanSkorLabel.setText(skor.total() + " / 25");
+            ringkasanCatatanLabel.setText(Tampilan.rapi(p.getJenisAkad()) + " " + p.getTenorBulan() + " bulan, "
+                    + Tampilan.rapi(a.getMetodeUsulan()).toLowerCase() + ". Estimasi setoran per bulan "
+                    + a.estimasiAngsuranBulanan(p).format() + " (pokok + bagi hasil bank). Jaminan bernilai likuidasi "
+                    + p.totalNilaiLikuidasi().format() + ".");
+            temuanAnalisisPanel.tampilkanHasil(a.getHasilValidasi());
+            // Nilai awal keputusan = usulan AO; komite cukup mengubah bila berbeda.
+            plafonFinalField.setMoney(a.getPlafonUsulan());
+            metodeFinalCombo.setValue(a.getMetodeUsulan());
+            nisbahFinalField.setPecahan(a.getNisbahUsulan().getBagianBank());
+        }
 
         try {
-            TingkatWewenang kurang = services.keputusanService().persetujuanKurang(baris.kode());
+            TingkatWewenang kurang = services.keputusanService().persetujuanKurang(p.getId());
             wewenangBadge.setText(kurang == null
-                    ? "Wewenang Terpenuhi"
-                    : "Kurang: " + kurang.getJumlahAnggota() + " Komite"
+                    ? "Persetujuan sudah cukup"
+                    : "Butuh " + kurang.getJumlahAnggota() + " persetujuan"
                     + (kurang.isPerluKepalaCabang() ? " + Kepala Cabang" : ""));
         } catch (DomainException domainEx) {
-            wewenangBadge.setText("Matriks Wewenang: -");
+            wewenangBadge.setText("-");
         }
     }
 
     @FXML
     private void handleUbahKeputusan() {
         boolean setuju = setujuRadio.isSelected();
-        plafonFinalField.setDisable(!setuju);
-        metodeFinalCombo.setDisable(!setuju);
-        nisbahFinalField.setDisable(!setuju);
+        finalGrid.setVisible(setuju);
+        finalGrid.setManaged(setuju);
+        if (setuju) {
+            alasanLabel.setText("Alasan dan syarat persetujuan");
+            simpanButton.setText("Setujui pengajuan");
+        } else if (revisiRadio.isSelected()) {
+            alasanLabel.setText("Apa yang perlu diperbaiki nasabah");
+            simpanButton.setText("Kembalikan untuk revisi");
+        } else {
+            alasanLabel.setText("Alasan penolakan");
+            simpanButton.setText("Tolak pengajuan");
+        }
     }
 
     @FXML
@@ -212,20 +213,20 @@ public class FormKeputusanKomiteController implements LayarController {
     @FXML
     private void handleSimpanKeputusan() {
         validationPanel.bersihkan();
-        BarisRingkasanPembiayaan terpilih = antreanTable.getSelectionModel().getSelectedItem();
+        Pengajuan terpilih = antreanTable.getSelectionModel().getSelectedItem();
         if (terpilih == null) {
-            validationPanel.tampilkanError("INPUT-KOMITE", "Pilih pengajuan pada tabel antrean terlebih dahulu.");
+            validationPanel.tampilkanError("INPUT-KOMITE", "Pilih pengajuan pada daftar terlebih dahulu.");
             return;
         }
 
         if (!(penggunaAktif instanceof AnggotaKomite komite)) {
-            validationPanel.tampilkanError("AKSES-KOMITE", "Hanya Anggota Komite yang berwenang menetapkan keputusan.");
+            validationPanel.tampilkanError("AKSES-KOMITE", "Hanya anggota komite yang dapat menetapkan keputusan.");
             return;
         }
 
         String alasan = alasanArea.getText() == null ? "" : alasanArea.getText().trim();
         if (alasan.isEmpty()) {
-            validationPanel.tampilkanError("INPUT-ALASAN", "Alasan atau catatan keputusan komite wajib diisi.");
+            validationPanel.tampilkanError("INPUT-ALASAN", "Tulis alasan keputusan.");
             return;
         }
 
@@ -233,12 +234,12 @@ public class FormKeputusanKomiteController implements LayarController {
         if (hasil == HasilKeputusan.SETUJU && (!plafonFinalField.isInputValid()
                 || metodeFinalCombo.getValue() == null || !nisbahFinalField.isInputValid())) {
             validationPanel.tampilkanError("INPUT-FINAL",
-                    "Untuk keputusan SETUJU, plafon final, metode bagi hasil, dan nisbah bank wajib valid.");
+                    "Untuk menyetujui, isi plafon, metode bagi hasil, dan nisbah bank.");
             return;
         }
 
         Money plafonFinal = hasil == HasilKeputusan.SETUJU ? plafonFinalField.getMoney() : null;
-        Nisbah nisbahFinal = hasil == HasilKeputusan.SETUJU ? buatNisbahAman() : null;
+        Nisbah nisbahFinal = hasil == HasilKeputusan.SETUJU ? buatNisbah() : null;
         JenisMetodeBagiHasil metode = hasil == HasilKeputusan.SETUJU ? metodeFinalCombo.getValue() : null;
 
         KeputusanKomite keputusan = new KeputusanKomite(
@@ -252,13 +253,17 @@ public class FormKeputusanKomiteController implements LayarController {
         );
 
         try {
-            HasilValidasi validasi = services.keputusanService().putuskan(terpilih.kode(), keputusan);
+            HasilValidasi validasi = services.keputusanService().putuskan(terpilih.getId(), keputusan);
             if (validasi == null || validasi.semua().isEmpty()) {
-                validationPanel.tampilkanInfo("Keputusan Tersimpan",
-                        "Keputusan " + hasil.name() + " untuk " + terpilih.kode() + " berhasil dicatat.");
+                validationPanel.tampilkanSukses("Keputusan tersimpan",
+                        "Keputusan " + Tampilan.rapi(hasil).toLowerCase() + " untuk "
+                                + terpilih.getNasabah().getNama() + " sudah dicatat. Status sekarang: "
+                                + Tampilan.status(terpilih.getStatus().name()).toLowerCase() + ".");
+                alasanArea.clear();
                 muatAntreanKomite();
             } else {
                 validationPanel.tampilkanHasil(validasi);
+                muatAntreanKomite();
             }
         } catch (DomainException domainEx) {
             validationPanel.tampilkanException(domainEx);
@@ -275,15 +280,8 @@ public class FormKeputusanKomiteController implements LayarController {
         return HasilKeputusan.SETUJU;
     }
 
-    private Nisbah buatNisbahAman() {
+    private Nisbah buatNisbah() {
         BigDecimal bank = nisbahFinalField.getPecahan();
-        BigDecimal nasabah = BigDecimal.ONE.subtract(bank);
-        return new Nisbah(bank, nasabah);
-    }
-
-
-    @FXML
-    private void handleKembali() {
-        sceneManager.tampilkan("dashboard.fxml");
+        return new Nisbah(bank, BigDecimal.ONE.subtract(bank));
     }
 }

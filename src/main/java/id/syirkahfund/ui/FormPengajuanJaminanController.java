@@ -14,7 +14,9 @@ import id.syirkahfund.domain.pengguna.Nasabah;
 import id.syirkahfund.domain.pengguna.Pengguna;
 import id.syirkahfund.domain.validasi.HasilValidasi;
 import id.syirkahfund.service.dto.FormPengajuan;
+import id.syirkahfund.ui.komponen.AppBar;
 import id.syirkahfund.ui.komponen.MoneyField;
+import id.syirkahfund.ui.komponen.Tampilan;
 import id.syirkahfund.ui.komponen.ValidationPanel;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -29,6 +31,7 @@ import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
 import javafx.util.StringConverter;
 
 import java.math.BigDecimal;
@@ -54,7 +57,7 @@ public class FormPengajuanJaminanController implements LayarController {
         FORMAT_RUPIAH = new DecimalFormat("'Rp'#,##0", simbol);
     }
 
-    @FXML private Label userNameLabel;
+    @FXML private AppBar appBar;
     @FXML private ValidationPanel validationPanel;
 
     // Form 3
@@ -63,6 +66,7 @@ public class FormPengajuanJaminanController implements LayarController {
     @FXML private RadioButton musyarakahRadio;
     @FXML private MoneyField plafonField;
     @FXML private Spinner<Integer> tenorSpinner;
+    @FXML private GridPane modalSendiriGrid;
     @FXML private MoneyField modalSendiriField;
     @FXML private TextField sumberModalField;
     @FXML private ComboBox<TujuanPenggunaan> tujuanCombo;
@@ -109,11 +113,14 @@ public class FormPengajuanJaminanController implements LayarController {
         tujuanCombo.setItems(FXCollections.observableArrayList(TujuanPenggunaan.values()));
         jenisJaminanCombo.setItems(FXCollections.observableArrayList(JenisJaminan.values()));
         hubunganPemilikCombo.setItems(FXCollections.observableArrayList(HubunganPemilik.values()));
+        Tampilan.pasangKonverter(tujuanCombo);
+        Tampilan.pasangKonverter(jenisJaminanCombo);
+        Tampilan.pasangKonverter(hubunganPemilikCombo);
 
         usahaCombo.setConverter(new StringConverter<>() {
             @Override
             public String toString(Usaha u) {
-                return u == null ? "" : u.getNama() + " (" + u.getKategori().name() + ")";
+                return u == null ? "" : u.getNama() + " · " + Tampilan.rapi(u.getKategori());
             }
 
             @Override
@@ -127,7 +134,7 @@ public class FormPengajuanJaminanController implements LayarController {
         colNominalDana.getStyleClass().add("table-column-right");
         rincianTable.setItems(daftarRincian);
 
-        colJenisJaminan.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().jaminan().getJenis().name()));
+        colJenisJaminan.setCellValueFactory(c -> new SimpleStringProperty(Tampilan.rapi(c.getValue().jaminan().getJenis())));
         colNomorJaminan.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().jaminan().getNomorDokumen()));
         colAtasNama.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().jaminan().getAtasNama()));
         colNilaiPasar.setCellValueFactory(c -> new SimpleStringProperty(formatRupiah(c.getValue().nilaiPasar())));
@@ -150,7 +157,7 @@ public class FormPengajuanJaminanController implements LayarController {
             sceneManager.tampilkan("login.fxml");
             return;
         }
-        userNameLabel.setText(penggunaAktif.getNama());
+        appBar.pasang(sceneManager, services);
         muatDaftarUsaha();
     }
 
@@ -162,8 +169,8 @@ public class FormPengajuanJaminanController implements LayarController {
         List<Usaha> daftar = penggunaAktif instanceof Nasabah nasabah ? nasabah.getDaftarUsaha() : List.of();
         usahaCombo.setItems(FXCollections.observableArrayList(daftar));
         if (daftar.isEmpty()) {
-            validationPanel.tampilkanInfo("Belum Ada Usaha",
-                    "Isi Form 2 (Data Usaha) di menu Profil & Usaha sebelum mengajukan pembiayaan.");
+            validationPanel.tampilkanInfo("Belum ada usaha",
+                    "Tambahkan usaha Anda di menu Profil & usaha sebelum mengajukan pembiayaan.");
         } else {
             usahaCombo.getSelectionModel().selectFirst();
         }
@@ -176,8 +183,8 @@ public class FormPengajuanJaminanController implements LayarController {
 
     private void aturModeAkad(JenisAkad akad) {
         boolean mudharabah = akad == JenisAkad.MUDHARABAH;
-        modalSendiriField.setDisable(mudharabah);
-        sumberModalField.setDisable(mudharabah);
+        modalSendiriGrid.setVisible(!mudharabah);
+        modalSendiriGrid.setManaged(!mudharabah);
         if (mudharabah) {
             modalSendiriField.setNilai(BigDecimal.ZERO);
             sumberModalField.clear();
@@ -192,7 +199,7 @@ public class FormPengajuanJaminanController implements LayarController {
         validationPanel.bersihkan();
         String uraian = uraianDanaField.getText() == null ? "" : uraianDanaField.getText().trim();
         if (uraian.isEmpty() || !nominalDanaField.isInputValid()) {
-            validationPanel.tampilkanError("INPUT-RINCIAN", "Uraian dan nominal rincian penggunaan dana wajib diisi.");
+            validationPanel.tampilkanError("INPUT-RINCIAN", "Isi uraian dan nominal sebelum menambah rincian.");
             return;
         }
         daftarRincian.add(new BarisRincian(uraian, nominalDanaField.getNilaiBigDecimal()));
@@ -214,7 +221,7 @@ public class FormPengajuanJaminanController implements LayarController {
         BigDecimal total = daftarRincian.stream()
                 .map(BarisRincian::nominal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-        totalRincianLabel.setText("Total Rincian: " + formatRupiah(total));
+        totalRincianLabel.setText("Total " + formatRupiah(total));
     }
 
     @FXML
@@ -226,7 +233,7 @@ public class FormPengajuanJaminanController implements LayarController {
                 || hubunganPemilikCombo.getValue() == null
                 || !nilaiPasarField.isInputValid()
                 || tanggalPenilaianPicker.getValue() == null) {
-            validationPanel.tampilkanError("INPUT-JAMINAN", "Lengkapi seluruh kolom jaminan bertanda (*) sebelum menambahkan.");
+            validationPanel.tampilkanError("INPUT-JAMINAN", "Lengkapi semua kolom jaminan sebelum menambahkannya.");
             return;
         }
 
@@ -263,7 +270,7 @@ public class FormPengajuanJaminanController implements LayarController {
         BigDecimal total = daftarJaminan.stream()
                 .map(BarisJaminan::nilaiLikuidasi)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-        totalLikuidasiLabel.setText("Total Likuidasi: " + formatRupiah(total));
+        totalLikuidasiLabel.setText("Nilai likuidasi " + formatRupiah(total));
     }
 
     @FXML
@@ -290,7 +297,7 @@ public class FormPengajuanJaminanController implements LayarController {
                 "BPKB-D-2024-9981",
                 "Siti Aminah",
                 HubunganPemilik.SENDIRI,
-                Money.NOL,
+                Money.of(90_000_000),
                 LocalDate.of(2026, 10, 15)
         );
         BigDecimal pasar = new BigDecimal("90000000");
@@ -314,7 +321,7 @@ public class FormPengajuanJaminanController implements LayarController {
         if (usahaCombo.getValue() == null || tujuanCombo.getValue() == null
                 || !plafonField.isInputValid() || !proyeksiPendapatanField.isInputValid()) {
             validationPanel.tampilkanError("INPUT-PENGAJUAN",
-                    "Pastikan usaha, tujuan penggunaan, plafon, dan proyeksi pendapatan terisi valid.");
+                    "Pilih usaha dan tujuan penggunaan, lalu isi plafon dan proyeksi pendapatan.");
             return;
         }
 
@@ -342,14 +349,15 @@ public class FormPengajuanJaminanController implements LayarController {
         try {
             Pengajuan draft = services.pengajuanService().simpanDraft(form);
             if (!ajukanLangsung) {
-                validationPanel.tampilkanInfo("Draft Tersimpan",
-                        "Pengajuan " + draft.getId() + " berhasil disimpan sebagai DRAFT.");
+                validationPanel.tampilkanSukses("Draft tersimpan",
+                        "Pengajuan " + draft.getId() + " disimpan sebagai draft.");
                 return;
             }
             HasilValidasi hasil = services.pengajuanService().ajukan(draft.getId());
             if (hasil == null || hasil.semua().isEmpty()) {
-                validationPanel.tampilkanInfo("Pengajuan Terkirim",
-                        "Pengajuan " + draft.getId() + " lolos validasi L1–L4 dan diteruskan ke Account Officer.");
+                validationPanel.tampilkanSukses("Pengajuan terkirim",
+                        "Pengajuan " + draft.getId() + " lolos pemeriksaan awal dan diteruskan ke Account Officer. "
+                                + "Pantau statusnya di Beranda.");
             } else {
                 validationPanel.tampilkanHasil(hasil);
             }
@@ -366,10 +374,5 @@ public class FormPengajuanJaminanController implements LayarController {
 
     private static boolean kosong(String teks) {
         return teks == null || teks.trim().isEmpty();
-    }
-
-    @FXML
-    private void handleKembali() {
-        sceneManager.tampilkan("dashboard.fxml");
     }
 }

@@ -12,15 +12,16 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 import java.util.List;
 import java.util.function.BiConsumer;
 
 /**
- * Komponen panel validasi terstruktur untuk menampilkan hasil validasi L1-L6
- * atau pesan kesalahan domain secara langsung di dalam layar tanpa popup Alert generik.
- * Menyediakan kolom input justifikasi langsung untuk pelanggaran bertingkat {@code WARNING}.
+ * Panel hasil validasi L1–L6 dan pesan domain, tampil langsung di layar (tanpa popup).
+ * Setiap temuan diberi judul dalam bahasa sehari-hari; kode aturan (mis. VR-24) tetap ditampilkan kecil
+ * sebagai rujukan. Item {@code WARNING} dapat diberi kolom justifikasi AO.
  */
 public class ValidationPanel extends VBox {
 
@@ -62,31 +63,16 @@ public class ValidationPanel extends VBox {
     /** Membuat contoh {@link HasilValidasi} domain dengan 3 keparahan untuk pratinjau/demo. */
     public static HasilValidasi contohTigaKeparahan() {
         return new HasilValidasi(List.of(
-                new Pelanggaran(
-                        "VR-27",
-                        LevelValidasi.L3_KELAYAKAN,
-                        TingkatKeparahan.ERROR,
-                        "npwp",
-                        "NPWP wajib diisi untuk plafon di atas Rp50.000.000 (plafon diminta Rp60.000.000)."
-                ),
-                new Pelanggaran(
-                        "VR-24",
-                        LevelValidasi.L3_KELAYAKAN,
-                        TingkatKeparahan.WARNING,
-                        "rasioAngsuran",
-                        "Rasio angsuran 40,5% di atas batas normal 40%; wajib justifikasi AO."
-                ),
-                new Pelanggaran(
-                        "VR-35",
-                        LevelValidasi.L4_SYARIAH,
-                        TingkatKeparahan.ESKALASI,
-                        "nisbahBank",
-                        "Nisbah bank 25% di luar rentang kebijakan 2%–20%; memerlukan eskalasi Kepala Cabang."
-                )
+                new Pelanggaran("VR-27", LevelValidasi.L3_KELAYAKAN, TingkatKeparahan.ERROR, "npwp",
+                        "NPWP wajib diisi untuk plafon di atas Rp50.000.000 (plafon diminta Rp60.000.000)."),
+                new Pelanggaran("VR-24", LevelValidasi.L3_KELAYAKAN, TingkatKeparahan.WARNING, "rasioAngsuran",
+                        "Rasio angsuran 40,5% di atas batas normal 40%; wajib justifikasi AO."),
+                new Pelanggaran("VR-35", LevelValidasi.L4_SYARIAH, TingkatKeparahan.ESKALASI, "nisbahBank",
+                        "Nisbah bank 25% di luar rentang kebijakan 2%–20%; memerlukan eskalasi Kepala Cabang.")
         ));
     }
 
-    /** Menampilkan daftar pelanggaran terstruktur per tingkat keparahan. */
+    /** Menampilkan daftar pelanggaran, diurutkan apa adanya dari pipeline. */
     public void tampilkanDaftarPelanggaran(List<Pelanggaran> daftar) {
         getChildren().clear();
         if (daftar == null || daftar.isEmpty()) {
@@ -94,17 +80,18 @@ public class ValidationPanel extends VBox {
             return;
         }
 
-        Label header = new Label("Hasil Pemeriksaan Validasi (" + daftar.size() + " temuan)");
-        header.getStyleClass().add("section-title");
-        getChildren().add(header);
-
+        if (daftar.size() > 1) {
+            Label header = new Label(daftar.size() + " hal perlu diperhatikan");
+            header.getStyleClass().add("section-title");
+            getChildren().add(header);
+        }
         for (Pelanggaran p : daftar) {
             getChildren().add(buatKartuPelanggaran(p));
         }
         tampilkanPanel();
     }
 
-    /** Menampilkan exception domain secara ramah; bila {@link ValidasiGagalException}, merender rinciannya. */
+    /** Menampilkan exception domain; bila {@link ValidasiGagalException}, merender rinciannya. */
     public void tampilkanException(DomainException ex) {
         if (ex instanceof ValidasiGagalException vge) {
             tampilkanHasil(vge.getHasil());
@@ -115,40 +102,45 @@ public class ValidationPanel extends VBox {
 
     /** Menampilkan satu pesan error input atau aturan bisnis. */
     public void tampilkanError(String kode, String pesan) {
-        getChildren().clear();
-        VBox item = buatItem(kode, pesan, "validation-item-error");
-        getChildren().add(item);
-        tampilkanPanel();
+        String rujukan = kode != null && kode.matches("VR-\\d+") ? kode : null;
+        tampilkanSatu("Belum bisa diproses", rujukan, pesan, "validation-item-error");
     }
 
-    /** Menampilkan pesan informasi atau konfirmasi aksi yang berhasil. */
+    /** Menampilkan pesan informasi. */
     public void tampilkanInfo(String judul, String pesan) {
-        getChildren().clear();
-        VBox item = buatItem(judul, pesan, "validation-item-eskalasi");
-        getChildren().add(item);
+        tampilkanSatu(judul, null, pesan, "validation-item-info");
+    }
+
+    /** Menampilkan konfirmasi bahwa aksi berhasil. */
+    public void tampilkanSukses(String judul, String pesan) {
+        tampilkanSatu(judul, null, pesan, "validation-item-sukses");
+    }
+
+    private void tampilkanSatu(String judul, String kode, String pesan, String kelas) {
+        getChildren().setAll(buatItem(judul, kode, pesan, kelas));
         tampilkanPanel();
     }
 
     private VBox buatKartuPelanggaran(Pelanggaran p) {
-        String styleClass = switch (p.getKeparahan()) {
+        String kelas = switch (p.getKeparahan()) {
             case ERROR -> "validation-item-error";
             case WARNING -> "validation-item-warning";
             case ESKALASI -> "validation-item-eskalasi";
         };
+        String judul = switch (p.getKeparahan()) {
+            case ERROR -> "Perlu diperbaiki";
+            case WARNING -> onJustifikasi != null ? "Perlu justifikasi AO" : "Peringatan";
+            case ESKALASI -> "Perlu persetujuan Kepala Cabang";
+        };
+        String kode = p.getKodeAturan() + " · " + namaLevel(p.getLevel());
 
-        String judul = String.format("[%s • %s • %s]%s",
-                p.getKodeAturan(),
-                p.getLevel().name(),
-                p.getKeparahan().name(),
-                p.getField() != null && !p.getField().isBlank() ? " Field: " + p.getField() : "");
-
-        VBox item = buatItem(judul, p.getPesan(), styleClass);
+        VBox item = buatItem(judul, kode, p.getPesan(), kelas);
 
         if (p.getKeparahan() == TingkatKeparahan.WARNING) {
+            boolean ada = p.getJustifikasi() != null && !p.getJustifikasi().isBlank();
             if (onJustifikasi != null) {
                 tambahkanPanelJustifikasi(item, p);
-            } else if (p.getJustifikasi() != null && !p.getJustifikasi().isBlank()) {
-                // Layar tanpa input justifikasi (mis. komite/pemantauan): tampilkan justifikasi yang sudah ada saja.
+            } else if (ada) {
                 Label tersimpan = new Label("Justifikasi AO: " + p.getJustifikasi());
                 tersimpan.getStyleClass().add("helper-text");
                 tersimpan.setWrapText(true);
@@ -159,53 +151,65 @@ public class ValidationPanel extends VBox {
     }
 
     private void tambahkanPanelJustifikasi(VBox item, Pelanggaran p) {
-        boolean sudahDijustifikasi = p.getJustifikasi() != null && !p.getJustifikasi().isBlank();
-        Label statusJustifikasi = new Label(sudahDijustifikasi
-                ? "Justifikasi AO tersimpan: " + p.getJustifikasi()
-                : "Wajib justifikasi AO minimal " + PANJANG_MIN_JUSTIFIKASI + " karakter sebelum dikirim ke komite.");
-        statusJustifikasi.getStyleClass().add("helper-text");
-        statusJustifikasi.setWrapText(true);
-        item.getChildren().add(statusJustifikasi);
+        boolean sudah = p.getJustifikasi() != null && !p.getJustifikasi().isBlank();
+        Label status = new Label(sudah
+                ? "Tersimpan: " + p.getJustifikasi()
+                : "Tulis alasan mitigasi minimal " + PANJANG_MIN_JUSTIFIKASI + " karakter sebelum dikirim ke komite.");
+        status.getStyleClass().add("helper-text");
+        status.setWrapText(true);
 
-        TextField inputJustifikasi = new TextField(sudahDijustifikasi ? p.getJustifikasi() : "");
-        inputJustifikasi.setPromptText("Tulis alasan mitigasi risiko (min. 20 karakter)...");
-        HBox.setHgrow(inputJustifikasi, Priority.ALWAYS);
+        TextField input = new TextField(sudah ? p.getJustifikasi() : "");
+        input.setPromptText("Alasan mitigasi risiko");
+        HBox.setHgrow(input, Priority.ALWAYS);
 
-        Button btnSimpan = new Button("Simpan Justifikasi");
-        btnSimpan.getStyleClass().add("btn-secondary");
-        btnSimpan.setOnAction(e -> {
-            inputJustifikasi.getStyleClass().remove("field-error");
-            String teks = inputJustifikasi.getText() == null ? "" : inputJustifikasi.getText().trim();
+        Button simpan = new Button("Simpan");
+        simpan.getStyleClass().add("btn-secondary");
+        simpan.setOnAction(e -> {
+            input.getStyleClass().remove("field-error");
+            String teks = input.getText() == null ? "" : input.getText().trim();
             if (teks.length() < PANJANG_MIN_JUSTIFIKASI) {
-                inputJustifikasi.getStyleClass().add("field-error");
-                statusJustifikasi.setText("Justifikasi terlalu singkat (" + teks.length()
-                        + "/" + PANJANG_MIN_JUSTIFIKASI + " karakter).");
+                input.getStyleClass().add("field-error");
+                status.setText("Terlalu singkat (" + teks.length() + "/" + PANJANG_MIN_JUSTIFIKASI + " karakter).");
                 return;
             }
             if (onJustifikasi != null) {
                 onJustifikasi.accept(p, teks);
             }
-            statusJustifikasi.setText("Justifikasi AO tersimpan: " + teks);
+            status.setText("Tersimpan: " + teks);
         });
 
-        HBox barisInput = new HBox(8, inputJustifikasi, btnSimpan);
-        barisInput.setAlignment(Pos.CENTER_LEFT);
-        item.getChildren().add(barisInput);
+        HBox baris = new HBox(10, input, simpan);
+        baris.setAlignment(Pos.CENTER_LEFT);
+        item.getChildren().addAll(baris, status);
     }
 
-    private VBox buatItem(String judul, String pesan, String styleClass) {
-        VBox box = new VBox(4);
-        box.getStyleClass().add(styleClass);
-
+    private VBox buatItem(String judul, String kode, String pesan, String kelas) {
         Label lblJudul = new Label(judul);
-        lblJudul.getStyleClass().add("form-label");
-        lblJudul.setWrapText(true);
+        lblJudul.getStyleClass().add("validation-title");
+
+        HBox kepala = new HBox(10, lblJudul);
+        kepala.setAlignment(Pos.CENTER_LEFT);
+        if (kode != null) {
+            Region spasi = new Region();
+            HBox.setHgrow(spasi, Priority.ALWAYS);
+            Label lblKode = new Label(kode);
+            lblKode.getStyleClass().add("validation-code");
+            kepala.getChildren().addAll(spasi, lblKode);
+        }
 
         Label lblPesan = new Label(pesan);
+        lblPesan.getStyleClass().add("validation-message");
         lblPesan.setWrapText(true);
 
-        box.getChildren().addAll(lblJudul, lblPesan);
+        VBox box = new VBox(kepala, lblPesan);
+        box.getStyleClass().addAll("validation-item", kelas);
         return box;
+    }
+
+    private static String namaLevel(LevelValidasi level) {
+        String nama = level.name();
+        int pemisah = nama.indexOf('_');
+        return Tampilan.rapi(pemisah >= 0 ? nama.substring(pemisah + 1) : nama);
     }
 
     private void tampilkanPanel() {

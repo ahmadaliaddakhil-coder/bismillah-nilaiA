@@ -13,7 +13,9 @@ import id.syirkahfund.domain.pengguna.Pengguna;
 import id.syirkahfund.domain.pengguna.StatusPerkawinan;
 import id.syirkahfund.domain.validasi.HasilValidasi;
 import id.syirkahfund.service.DataDemo;
+import id.syirkahfund.ui.komponen.AppBar;
 import id.syirkahfund.ui.komponen.MoneyField;
+import id.syirkahfund.ui.komponen.Tampilan;
 import id.syirkahfund.ui.komponen.ValidationPanel;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -28,7 +30,7 @@ import javafx.scene.control.SpinnerValueFactory;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
-import javafx.scene.layout.HBox;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 
 import java.math.BigDecimal;
@@ -46,11 +48,12 @@ import java.time.LocalDate;
  */
 public class FormNasabahUsahaController implements LayarController {
 
-    @FXML private Label userNameLabel;
-    @FXML private Button kembaliButton;
+    @FXML private AppBar appBar;
+    @FXML private Label judulLabel;
+    @FXML private Button simpanNasabahButton;
     @FXML private ValidationPanel validationPanel;
     @FXML private Label modeForm1Label;
-    @FXML private HBox akunBaruBox;
+    @FXML private GridPane akunBaruBox;
     @FXML private TextField usernameBaruField;
     @FXML private PasswordField passwordBaruField;
     @FXML private VBox usahaCard;
@@ -78,6 +81,7 @@ public class FormNasabahUsahaController implements LayarController {
     @FXML private DatePicker tanggalMulaiPicker;
     @FXML private Spinner<Integer> karyawanSpinner;
     @FXML private ComboBox<StatusTempatUsaha> statusTempatCombo;
+    @FXML private VBox akhirSewaBox;
     @FXML private DatePicker tanggalAkhirSewaPicker;
     @FXML private MoneyField pendapatanField;
     @FXML private MoneyField hppField;
@@ -98,13 +102,16 @@ public class FormNasabahUsahaController implements LayarController {
         jenisKelaminCombo.setItems(FXCollections.observableArrayList(JenisKelamin.values()));
         statusPerkawinanCombo.setItems(FXCollections.observableArrayList(StatusPerkawinan.values()));
         tanggunganSpinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 20, 0));
+        Tampilan.pasangKonverter(jenisKelaminCombo);
+        Tampilan.pasangKonverter(statusPerkawinanCombo);
+        Tampilan.pasangKonverter(kategoriUsahaCombo);
+        Tampilan.pasangKonverter(bentukUsahaCombo);
+        Tampilan.pasangKonverter(statusTempatCombo);
 
         kategoriUsahaCombo.setItems(FXCollections.observableArrayList(KategoriUsaha.values()));
         bentukUsahaCombo.setItems(FXCollections.observableArrayList(BentukUsaha.values()));
         statusTempatCombo.setItems(FXCollections.observableArrayList(StatusTempatUsaha.values()));
         karyawanSpinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(0, 500, 0));
-
-        tanggalAkhirSewaPicker.setDisable(true);
     }
 
     @Override
@@ -113,26 +120,25 @@ public class FormNasabahUsahaController implements LayarController {
         this.services = services;
         this.penggunaAktif = services.authService().getPenggunaAktif();
 
+        appBar.pasang(sceneManager, services);
+
         if (penggunaAktif instanceof Nasabah n) {
-            userNameLabel.setText(n.getNama());
             isiDariNasabah(n);
             kunciIdentitas();
-            modeForm1Label.setText("Identitas sesuai KTP sudah terdaftar dan dikunci. Anda dapat melengkapi atau "
-                    + "memperbarui NPWP (wajib untuk plafon di atas Rp50.000.000).");
+            simpanNasabahButton.setText("Simpan NPWP");
+            modeForm1Label.setText("Data KTP Anda sudah terdaftar. Yang bisa diubah di sini hanya NPWP, "
+                    + "serta menambah usaha baru.");
             return;
         }
 
         // Mode pendaftaran: belum login (langkah demo 1.1) atau petugas mendaftarkan nasabah.
-        boolean belumLogin = penggunaAktif == null;
-        userNameLabel.setText(belumLogin ? "Pendaftaran Nasabah" : penggunaAktif.getNama());
-        if (belumLogin) {
-            kembaliButton.setText("Kembali ke Login");
-        }
+        judulLabel.setText("Daftar sebagai nasabah");
+        simpanNasabahButton.setText("Daftar");
         akunBaruBox.setVisible(true);
         akunBaruBox.setManaged(true);
-        usahaCard.setDisable(true);
-        modeForm1Label.setText("Mode pendaftaran nasabah baru: isi identitas sesuai KTP beserta username dan kata "
-                + "sandi. Data usaha (Form 2) diisi setelah login sebagai nasabah.");
+        usahaCard.setVisible(false);
+        usahaCard.setManaged(false);
+        modeForm1Label.setText("Isi data sesuai KTP dan buat akun. Data usaha diisi setelah Anda masuk.");
     }
 
     private boolean modePendaftaran() {
@@ -181,7 +187,7 @@ public class FormNasabahUsahaController implements LayarController {
     @FXML
     private void handleUbahStatusTempat() {
         boolean sewa = statusTempatCombo.getValue() == StatusTempatUsaha.SEWA;
-        tanggalAkhirSewaPicker.setDisable(!sewa);
+        akhirSewaBox.setVisible(sewa);
         if (!sewa) {
             tanggalAkhirSewaPicker.setValue(null);
         }
@@ -225,7 +231,7 @@ public class FormNasabahUsahaController implements LayarController {
         if (!modePendaftaran()) {
             try {
                 HasilValidasi hasil = services.nasabahService().perbaruiNpwp(npwpField.getText());
-                tampilkanHasilSimpan("Data Nasabah (NPWP)", hasil);
+                tampilkanHasilSimpan("NPWP", hasil);
             } catch (DomainException domainEx) {
                 validationPanel.tampilkanException(domainEx);
             }
@@ -234,7 +240,7 @@ public class FormNasabahUsahaController implements LayarController {
 
         if (!formNasabahTerisiDasar() || kosong(usernameBaruField.getText()) || kosong(passwordBaruField.getText())) {
             validationPanel.tampilkanError("INPUT-FORM-1",
-                    "Lengkapi seluruh kolom bertanda (*) pada Form 1, termasuk username dan kata sandi akun baru.");
+                    "Lengkapi semua kolom data diri, termasuk username dan kata sandi. Hanya email yang boleh kosong.");
             return;
         }
 
@@ -266,8 +272,8 @@ public class FormNasabahUsahaController implements LayarController {
             if (hasil.adaError()) {
                 validationPanel.tampilkanHasil(hasil);
             } else {
-                validationPanel.tampilkanInfo("Pendaftaran Berhasil",
-                        "Akun nasabah " + nasabahBaru.getNama() + " tersimpan. Silakan login dengan username '"
+                validationPanel.tampilkanSukses("Pendaftaran berhasil",
+                        "Akun " + nasabahBaru.getNama() + " tersimpan. Silakan masuk dengan username '"
                                 + username + "'.");
             }
         } catch (DomainException domainEx) {
@@ -283,7 +289,7 @@ public class FormNasabahUsahaController implements LayarController {
 
         if (!formUsahaTerisiDasar()) {
             validationPanel.tampilkanError("INPUT-FORM-2",
-                    "Lengkapi seluruh kolom bertanda (*) dan pastikan nominal uang pada Form 2 valid.");
+                    "Lengkapi semua kolom usaha (NIB boleh kosong) dan pastikan nominal rupiah valid.");
             return;
         }
 
@@ -303,7 +309,7 @@ public class FormNasabahUsahaController implements LayarController {
             );
 
             HasilValidasi hasil = services.nasabahService().simpanUsaha(penggunaAktif.getId(), usahaBaru);
-            tampilkanHasilSimpan("Data Usaha", hasil);
+            tampilkanHasilSimpan("Usaha " + usahaBaru.getNama(), hasil);
         } catch (DomainException domainEx) {
             validationPanel.tampilkanException(domainEx);
         }
@@ -311,7 +317,7 @@ public class FormNasabahUsahaController implements LayarController {
 
     private void tampilkanHasilSimpan(String labelEntitas, HasilValidasi hasil) {
         if (hasil == null || hasil.semua().isEmpty()) {
-            validationPanel.tampilkanInfo("Berhasil Disimpan", labelEntitas + " lolos seluruh pemeriksaan validasi.");
+            validationPanel.tampilkanSukses("Tersimpan", labelEntitas + " berhasil disimpan.");
         } else {
             validationPanel.tampilkanHasil(hasil);
         }
@@ -349,10 +355,5 @@ public class FormNasabahUsahaController implements LayarController {
 
     private static String kosongJadiNull(String teks) {
         return kosong(teks) ? null : teks.trim();
-    }
-
-    @FXML
-    private void handleKembali() {
-        sceneManager.tampilkan(penggunaAktif == null ? "login.fxml" : "dashboard.fxml");
     }
 }

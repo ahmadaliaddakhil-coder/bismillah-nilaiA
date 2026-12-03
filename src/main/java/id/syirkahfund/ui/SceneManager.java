@@ -3,6 +3,7 @@ package id.syirkahfund.ui;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -20,6 +21,23 @@ public class SceneManager {
     private static final double TINGGI_DEFAULT = 700;
     private static final String PATH_FXML = "/fxml/";
     private static final String PATH_CSS = "/css/style.css";
+
+    private static final String[] FONT = {
+            "/fonts/Nunito-Regular.ttf", "/fonts/Nunito-Bold.ttf", "/fonts/Nunito-ExtraBold.ttf"
+    };
+
+    static {
+        // Font dimuat sekali sebelum stylesheet dipakai; jika gagal, JavaFX memakai font sistem.
+        for (String path : FONT) {
+            try (var in = SceneManager.class.getResourceAsStream(path)) {
+                if (in != null) {
+                    Font.loadFont(in, 13);
+                }
+            } catch (IOException ignored) {
+                // tampilan tetap berjalan dengan font bawaan
+            }
+        }
+    }
 
     private final Stage stage;
     private final AppServices services;

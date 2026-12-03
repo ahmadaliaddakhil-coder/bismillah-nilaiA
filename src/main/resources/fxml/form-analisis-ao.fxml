@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import id.syirkahfund.ui.komponen.AppBar?>
 <?import id.syirkahfund.ui.komponen.MoneyField?>
 <?import id.syirkahfund.ui.komponen.PercentField?>
 <?import id.syirkahfund.ui.komponen.ValidationPanel?>
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.ComboBox?>
@@ -17,6 +17,7 @@
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
 <BorderPane xmlns="http://javafx.com/javafx/21"
@@ -24,155 +25,164 @@
             fx:controller="id.syirkahfund.ui.FormAnalisisAoController">
 
     <top>
-        <HBox styleClass="app-topbar" spacing="12" alignment="CENTER_LEFT">
-            <Region prefWidth="10" prefHeight="24"
-                    style="-fx-background-color: #0D6E4E; -fx-background-radius: 3;"/>
-            <Label text="SyirkahFund" style="-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #0F172A;"/>
-            <Label text="•" style="-fx-text-fill: #CBD5E1;"/>
-            <Label text="Form 5: Verifikasi &amp; Analisis Account Officer" styleClass="subtitle"/>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Label fx:id="userNameLabel" text="Account Officer" style="-fx-font-weight: bold; -fx-text-fill: #0F172A;"/>
-            <Button text="Kembali ke Beranda" styleClass="btn-secondary" onAction="#handleKembali"/>
-        </HBox>
+        <AppBar fx:id="appBar" aktif="analisis"/>
     </top>
 
     <center>
         <ScrollPane fitToWidth="true" hbarPolicy="NEVER">
-            <VBox spacing="18">
-                <padding>
-                    <Insets top="22" right="28" bottom="28" left="28"/>
-                </padding>
-
-                <HBox alignment="CENTER_LEFT" spacing="12">
-                    <VBox spacing="4" HBox.hgrow="ALWAYS">
-                        <Label text="Verifikasi &amp; Analisis Kelayakan 5C" styleClass="page-title"/>
-                        <Label text="Lakukan verifikasi kunjungan usaha, penilaian 5C, usulan nisbah, serta lengkapi justifikasi bila terdapat WARNING."
-                               styleClass="subtitle" wrapText="true"/>
-                    </VBox>
-                    <Button text="Muat Contoh Bu Siti" styleClass="btn-secondary" onAction="#handleMuatContohBuSiti"/>
-                </HBox>
-
-                <ValidationPanel fx:id="validationPanel"/>
-
-                <!-- Pilih Pengajuan dari Antrean AO -->
-                <VBox styleClass="bento-card" spacing="10">
-                    <Label text="Pengajuan Dipilih dari Antrean AO" styleClass="section-title"/>
-                    <ComboBox fx:id="antreanCombo" maxWidth="Infinity" onAction="#handlePilihPengajuan"/>
-                    <Label fx:id="infoPengajuanLabel" text="-" styleClass="helper-text" wrapText="true"/>
-                </VBox>
-
-                <!-- Bagian A: Verifikasi Data & Kunjungan Usaha -->
-                <VBox styleClass="bento-card" spacing="14">
-                    <HBox alignment="CENTER_LEFT" spacing="10">
-                        <Label text="Bagian A — Verifikasi Data &amp; Kunjungan Usaha" styleClass="section-title"/>
-                        <Region HBox.hgrow="ALWAYS"/>
-                        <Label text="Transisi DIAJUKAN → DIVERIFIKASI" styleClass="badge badge-info"/>
+            <StackPane alignment="TOP_CENTER">
+                <VBox styleClass="page">
+                    <HBox alignment="CENTER_LEFT" spacing="20">
+                        <VBox spacing="4" HBox.hgrow="ALWAYS">
+                            <Label text="Analisis pengajuan" styleClass="page-title"/>
+                            <Label text="Verifikasi data dan kunjungan usaha terlebih dahulu, lalu nilai kelayakan dan kirim ke komite."
+                                   styleClass="subtitle" wrapText="true"/>
+                        </VBox>
+                        <Button text="Isi data contoh" styleClass="btn-link" minWidth="-Infinity"
+                                onAction="#handleMuatContohBuSiti"/>
                     </HBox>
 
-                    <GridPane hgap="16" vgap="12">
-                        <columnConstraints>
-                            <ColumnConstraints percentWidth="50"/>
-                            <ColumnConstraints percentWidth="50"/>
-                        </columnConstraints>
-
-                        <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="0">
-                            <Label text="Tanggal Kunjungan Usaha *" styleClass="form-label"/>
-                            <DatePicker fx:id="tanggalKunjunganPicker" maxWidth="Infinity"/>
-                        </VBox>
-                        <VBox spacing="5" alignment="BOTTOM_LEFT" GridPane.columnIndex="1" GridPane.rowIndex="0">
-                            <CheckBox fx:id="dataLengkapCheck" text="Seluruh dokumen &amp; lokasi usaha dinyatakan lengkap dan sesuai"/>
-                        </VBox>
-                    </GridPane>
-
-                    <VBox spacing="5">
-                        <Label text="Catatan Kunjungan &amp; Verifikasi *" styleClass="form-label"/>
-                        <TextArea fx:id="catatanKunjunganArea" prefRowCount="2" wrapText="true"
-                                  promptText="Ringkasan hasil survei lapangan atau catatan revisi bila data belum lengkap..."/>
+                    <VBox styleClass="card">
+                        <HBox alignment="CENTER_LEFT" spacing="10">
+                            <Label text="Pengajuan" styleClass="form-label" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                            <Label fx:id="statusBadge" text="-" styleClass="badge, badge-neutral"/>
+                        </HBox>
+                        <ComboBox fx:id="antreanCombo" maxWidth="Infinity" onAction="#handlePilihPengajuan"/>
+                        <Label fx:id="infoPengajuanLabel" text="-" styleClass="helper-text" wrapText="true"/>
                     </VBox>
 
-                    <HBox alignment="CENTER_RIGHT" spacing="10">
-                        <Button text="Kembalikan ke Draft" styleClass="btn-secondary" onAction="#handleKembalikanDraft"/>
-                        <Button text="Simpan Verifikasi" styleClass="btn-primary" onAction="#handleSimpanVerifikasi"/>
-                    </HBox>
-                </VBox>
+                    <ValidationPanel fx:id="validationPanel"/>
 
-                <!-- Bagian B: Skor 5C & Usulan Analisis AO -->
-                <VBox styleClass="bento-card" spacing="14">
-                    <HBox alignment="CENTER_LEFT" spacing="10">
-                        <Label text="Bagian B — Penilaian 5C &amp; Rekomendasi Analisis" styleClass="section-title"/>
-                        <Region HBox.hgrow="ALWAYS"/>
-                        <Label text="Validasi L3–L5 (VR-24, VR-25, VR-30, VR-35, VR-42)" styleClass="badge badge-warning"/>
-                    </HBox>
+                    <!-- 1. Verifikasi -->
+                    <VBox fx:id="verifikasiCard" styleClass="card">
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <Label fx:id="verifikasiNomor" text="1" styleClass="step-number"/>
+                            <Label text="Verifikasi kunjungan usaha" styleClass="section-title" HBox.hgrow="ALWAYS"
+                                   maxWidth="Infinity"/>
+                            <Label fx:id="verifikasiStatusLabel" styleClass="helper-text"/>
+                        </HBox>
 
-                    <Label text="Skor 5C (Skala 1–5 per aspek; total &lt; 15 atau ada nilai 1 ditolak)" styleClass="form-label"/>
-                    <GridPane hgap="12" vgap="10">
-                        <columnConstraints>
-                            <ColumnConstraints percentWidth="20"/>
-                            <ColumnConstraints percentWidth="20"/>
-                            <ColumnConstraints percentWidth="20"/>
-                            <ColumnConstraints percentWidth="20"/>
-                            <ColumnConstraints percentWidth="20"/>
-                        </columnConstraints>
+                        <VBox fx:id="verifikasiIsi" spacing="16">
+                            <GridPane hgap="20" vgap="16">
+                                <columnConstraints>
+                                    <ColumnConstraints percentWidth="50"/>
+                                    <ColumnConstraints percentWidth="50"/>
+                                </columnConstraints>
+                                <VBox spacing="6" GridPane.columnIndex="0">
+                                    <Label text="Tanggal kunjungan" styleClass="form-label"/>
+                                    <DatePicker fx:id="tanggalKunjunganPicker" maxWidth="Infinity"/>
+                                </VBox>
+                                <VBox spacing="6" alignment="BOTTOM_LEFT" GridPane.columnIndex="1">
+                                    <CheckBox fx:id="dataLengkapCheck" text="Dokumen dan lokasi usaha lengkap dan sesuai"
+                                              wrapText="true"/>
+                                </VBox>
+                            </GridPane>
 
-                        <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="0">
-                            <Label text="Character" styleClass="helper-text"/>
-                            <Spinner fx:id="characterSpinner" maxWidth="Infinity"/>
-                        </VBox>
-                        <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="0">
-                            <Label text="Capacity" styleClass="helper-text"/>
-                            <Spinner fx:id="capacitySpinner" maxWidth="Infinity"/>
-                        </VBox>
-                        <VBox spacing="4" GridPane.columnIndex="2" GridPane.rowIndex="0">
-                            <Label text="Capital" styleClass="helper-text"/>
-                            <Spinner fx:id="capitalSpinner" maxWidth="Infinity"/>
-                        </VBox>
-                        <VBox spacing="4" GridPane.columnIndex="3" GridPane.rowIndex="0">
-                            <Label text="Collateral" styleClass="helper-text"/>
-                            <Spinner fx:id="collateralSpinner" maxWidth="Infinity"/>
-                        </VBox>
-                        <VBox spacing="4" GridPane.columnIndex="4" GridPane.rowIndex="0">
-                            <Label text="Condition" styleClass="helper-text"/>
-                            <Spinner fx:id="conditionSpinner" maxWidth="Infinity"/>
-                        </VBox>
-                    </GridPane>
+                            <VBox spacing="6">
+                                <Label text="Catatan kunjungan" styleClass="form-label"/>
+                                <TextArea fx:id="catatanKunjunganArea" prefRowCount="2" wrapText="true"/>
+                                <Label text="Jika data belum lengkap, tulis apa yang perlu dilengkapi nasabah."
+                                       styleClass="helper-text"/>
+                            </VBox>
 
-                    <GridPane hgap="16" vgap="12">
-                        <columnConstraints>
-                            <ColumnConstraints percentWidth="50"/>
-                            <ColumnConstraints percentWidth="50"/>
-                        </columnConstraints>
-
-                        <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="0">
-                            <Label text="Laba Bersih Terverifikasi / Bulan *" styleClass="form-label"/>
-                            <MoneyField fx:id="labaTerverifikasiField"/>
+                            <HBox alignment="CENTER_LEFT" spacing="10">
+                                <Button text="Kembalikan ke nasabah" styleClass="btn-danger"
+                                        onAction="#handleKembalikanDraft"/>
+                                <Region HBox.hgrow="ALWAYS"/>
+                                <Button text="Simpan verifikasi" styleClass="btn-primary"
+                                        onAction="#handleSimpanVerifikasi"/>
+                            </HBox>
                         </VBox>
-                        <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="0">
-                            <Label text="Plafon Usulan AO *" styleClass="form-label"/>
-                            <MoneyField fx:id="plafonUsulanField"/>
-                        </VBox>
-
-                        <VBox spacing="5" GridPane.columnIndex="0" GridPane.rowIndex="1">
-                            <Label text="Metode Bagi Hasil Usulan *" styleClass="form-label"/>
-                            <ComboBox fx:id="metodeCombo" maxWidth="Infinity"/>
-                        </VBox>
-                        <VBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="1">
-                            <Label text="Nisbah Usulan Bank (%) *" styleClass="form-label"/>
-                            <PercentField fx:id="nisbahBankField"/>
-                        </VBox>
-                    </GridPane>
-
-                    <VBox spacing="5">
-                        <Label text="Catatan Ringkas Analisis 5C" styleClass="form-label"/>
-                        <TextArea fx:id="catatanAnalisisArea" prefRowCount="2" wrapText="true"
-                                  promptText="Ringkasan pertimbangan kelayakan usaha &amp; agunan..."/>
                     </VBox>
 
-                    <HBox alignment="CENTER_RIGHT" spacing="10">
-                        <Button text="Pratinjau Hasil Analisis" styleClass="btn-secondary" onAction="#handlePratinjauAnalisis"/>
-                        <Button text="Kirim ke Komite" styleClass="btn-primary" onAction="#handleKirimKeKomite"/>
-                    </HBox>
+                    <!-- 2. Analisis -->
+                    <VBox fx:id="analisisCard" styleClass="card">
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <Label fx:id="analisisNomor" text="2" styleClass="step-number"/>
+                            <VBox spacing="2" HBox.hgrow="ALWAYS">
+                                <Label text="Analisis kelayakan" styleClass="section-title"/>
+                                <Label fx:id="analisisPetunjukLabel" text="Aktif setelah verifikasi disimpan."
+                                       styleClass="helper-text"/>
+                            </VBox>
+                        </HBox>
+
+                        <VBox fx:id="analisisIsi" spacing="16">
+                            <VBox spacing="6">
+                                <Label text="Skor 5C (1–5)" styleClass="form-label"/>
+                                <GridPane hgap="10">
+                                    <columnConstraints>
+                                        <ColumnConstraints percentWidth="20"/>
+                                        <ColumnConstraints percentWidth="20"/>
+                                        <ColumnConstraints percentWidth="20"/>
+                                        <ColumnConstraints percentWidth="20"/>
+                                        <ColumnConstraints percentWidth="20"/>
+                                    </columnConstraints>
+                                    <VBox spacing="4" GridPane.columnIndex="0">
+                                        <Label text="Character" styleClass="helper-text"/>
+                                        <Spinner fx:id="characterSpinner" maxWidth="Infinity"/>
+                                    </VBox>
+                                    <VBox spacing="4" GridPane.columnIndex="1">
+                                        <Label text="Capacity" styleClass="helper-text"/>
+                                        <Spinner fx:id="capacitySpinner" maxWidth="Infinity"/>
+                                    </VBox>
+                                    <VBox spacing="4" GridPane.columnIndex="2">
+                                        <Label text="Capital" styleClass="helper-text"/>
+                                        <Spinner fx:id="capitalSpinner" maxWidth="Infinity"/>
+                                    </VBox>
+                                    <VBox spacing="4" GridPane.columnIndex="3">
+                                        <Label text="Collateral" styleClass="helper-text"/>
+                                        <Spinner fx:id="collateralSpinner" maxWidth="Infinity"/>
+                                    </VBox>
+                                    <VBox spacing="4" GridPane.columnIndex="4">
+                                        <Label text="Condition" styleClass="helper-text"/>
+                                        <Spinner fx:id="conditionSpinner" maxWidth="Infinity"/>
+                                    </VBox>
+                                </GridPane>
+                                <Label text="Total di bawah 15 atau ada nilai 1 membuat pengajuan tidak layak."
+                                       styleClass="helper-text"/>
+                            </VBox>
+
+                            <GridPane hgap="20" vgap="16">
+                                <columnConstraints>
+                                    <ColumnConstraints percentWidth="50"/>
+                                    <ColumnConstraints percentWidth="50"/>
+                                </columnConstraints>
+                                <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                    <Label text="Laba bersih terverifikasi per bulan" styleClass="form-label"/>
+                                    <MoneyField fx:id="labaTerverifikasiField"/>
+                                </VBox>
+                                <VBox spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                    <Label text="Plafon usulan" styleClass="form-label"/>
+                                    <MoneyField fx:id="plafonUsulanField"/>
+                                </VBox>
+                                <VBox spacing="6" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                                    <Label text="Metode bagi hasil" styleClass="form-label"/>
+                                    <ComboBox fx:id="metodeCombo" maxWidth="Infinity"/>
+                                </VBox>
+                                <VBox spacing="6" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                    <Label text="Nisbah bank (%)" styleClass="form-label"/>
+                                    <PercentField fx:id="nisbahBankField"/>
+                                    <Label text="Persentase dari hasil usaha, bukan dari pokok." styleClass="helper-text"/>
+                                </VBox>
+                            </GridPane>
+
+                            <VBox spacing="6">
+                                <Label text="Catatan analisis (opsional)" styleClass="form-label"/>
+                                <TextArea fx:id="catatanAnalisisArea" prefRowCount="2" wrapText="true"/>
+                            </VBox>
+
+                            <HBox alignment="CENTER_RIGHT" spacing="10">
+                                <Button text="Periksa analisis" styleClass="btn-secondary"
+                                        onAction="#handlePratinjauAnalisis"/>
+                                <Button text="Kirim ke komite" styleClass="btn-primary"
+                                        onAction="#handleKirimKeKomite"/>
+                            </HBox>
+                            <Label text="Periksa dulu. Setiap peringatan wajib diberi justifikasi sebelum dikirim."
+                                   styleClass="helper-text" maxWidth="Infinity" alignment="CENTER_RIGHT"/>
+                        </VBox>
+                    </VBox>
                 </VBox>
-            </VBox>
+            </StackPane>
         </ScrollPane>
     </center>
 </BorderPane>
